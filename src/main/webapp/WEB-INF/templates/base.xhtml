@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="es"
+      xmlns="http://www.w3.org/1999/xhtml"
+      xmlns:h="jakarta.faces.html"
+      xmlns:ui="jakarta.faces.facelets">
+<h:head>
+    <meta charset="UTF-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+    <meta name="description" content="JakartaMarket - Tu mayorista online. Abarrotes, bebidas, limpieza y mas al mejor precio."/>
+    <title><ui:insert name="title">JakartaMarket</ui:insert></title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com"/>
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="anonymous"/>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet"/>
+
+    <h:outputStylesheet library="css" name="base.css"/>
+    <h:outputStylesheet library="css" name="layout.css"/>
+    <h:outputStylesheet library="css" name="components.css"/>
+    <h:outputStylesheet library="css" name="home.css"/>
+
+    <ui:insert name="head"/>
+</h:head>
+<h:body>
+    <ui:include src="/WEB-INF/includes/topbar.xhtml"/>
+    <ui:include src="/WEB-INF/includes/header.xhtml"/>
+    <ui:include src="/WEB-INF/includes/navbar.xhtml"/>
+
+    <main class="main">
+        <ui:insert name="content"/>
+    </main>
+
+    <ui:include src="/WEB-INF/includes/footer.xhtml"/>
+    <ui:include src="/WEB-INF/includes/delivery-modal.xhtml"/>
+
+    <h:outputScript library="js" name="app.js" target="body"/>
+</h:body>
+</html>

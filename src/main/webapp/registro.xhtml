@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<ui:composition template="/WEB-INF/templates/base.xhtml"
+                xmlns="http://www.w3.org/1999/xhtml"
+                xmlns:ui="jakarta.faces.facelets">
+
+    <ui:define name="title">Crear cuenta - JakartaMarket</ui:define>
+
+    <ui:define name="content">
+        <section class="section container auth-wrap">
+            <div class="auth-card">
+                <h1>Crea tu cuenta</h1>
+                <p class="text-soft">Unete a JakartaMarket y accede a precios al por mayor.</p>
+                <form class="auth-form" onsubmit="return false;">
+                    <label class="field">
+                        <span>Nombres</span>
+                        <input type="text" placeholder="Tus nombres" required="required"/>
+                    </label>
+                    <label class="field">
+                        <span>Apellidos</span>
+                        <input type="text" placeholder="Tus apellidos" required="required"/>
+                    </label>
+                    <label class="field field--full">
+                        <span>Correo electronico</span>
+                        <input type="email" placeholder="tucorreo@ejemplo.com" required="required"/>
+                    </label>
+                    <label class="field">
+                        <span>Celular</span>
+                        <input type="tel" placeholder="9XX XXX XXX" required="required"/>
+                    </label>
+                    <label class="field">
+                        <span>DNI</span>
+                        <input type="text" placeholder="12345678" maxlength="8"/>
+                    </label>
+                    <label class="field field--full">
+                        <span>Contrasena</span>
+                        <input type="password" placeholder="Minimo 8 caracteres" required="required"/>
+                    </label>
+                    <label class="auth-check field--full">
+                        <input type="checkbox" required="required"/>
+                        <span>Acepto los <a href="#" class="auth-link">terminos y condiciones</a></span>
+                    </label>
+                    <button type="submit" class="btn btn--primary btn--block btn--lg">Crear cuenta</button>
+                    <p class="auth-switch">
+                        Ya tienes cuenta? <a href="#{request.contextPath}/login.xhtml">Ingresa aqui</a>
+                    </p>
+                </form>
+            </div>
+        </section>
+    </ui:define>
+</ui:composition>

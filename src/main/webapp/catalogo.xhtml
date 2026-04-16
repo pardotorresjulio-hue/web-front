@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<ui:composition template="/WEB-INF/templates/base.xhtml"
+                xmlns="http://www.w3.org/1999/xhtml"
+                xmlns:ui="jakarta.faces.facelets">
+
+    <ui:define name="title">Catalogo - JakartaMarket</ui:define>
+
+    <ui:define name="content">
+        <section class="section container">
+            <header class="page-header">
+                <h1 class="page-title">Catalogo</h1>
+                <p class="page-lead">Explora todos nuestros productos al por mayor.</p>
+            </header>
+
+            <div class="catalog-layout">
+                <aside class="catalog-sidebar">
+                    <h4>Categorias</h4>
+                    <ul class="catalog-cats">
+                        <ui:repeat value="#{catalogoBean.categorias}" var="c">
+                            <li><a href="#{request.contextPath}/catalogo.xhtml?cat=#{c.slug}">#{c.nombre}</a></li>
+                        </ui:repeat>
+                    </ul>
+                </aside>
+
+                <div class="catalog-main">
+                    <div class="product-grid">
+                        <ui:repeat value="#{catalogoBean.productos}" var="producto">
+                            <ui:include src="/WEB-INF/includes/product-card.xhtml">
+                                <ui:param name="producto" value="#{producto}"/>
+                            </ui:include>
+                        </ui:repeat>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </ui:define>
+</ui:composition>

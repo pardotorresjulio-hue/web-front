@@ -1,0 +1,40 @@
+<ui:composition xmlns="http://www.w3.org/1999/xhtml"
+                xmlns:h="jakarta.faces.html"
+                xmlns:ui="jakarta.faces.facelets"
+                xmlns:f="jakarta.faces.core">
+    <article class="product-card">
+        <div class="product-card__media" style="background: #{producto.colorPlaceholder};">
+            <ui:fragment rendered="#{producto.conDescuento}">
+                <span class="product-card__discount">-#{producto.descuento}%</span>
+            </ui:fragment>
+            <ui:fragment rendered="#{producto.oferta}">
+                <span class="product-card__badge">OFERTA</span>
+            </ui:fragment>
+            <span class="product-card__placeholder">#{producto.marca}</span>
+        </div>
+        <div class="product-card__body">
+            <span class="product-card__brand">#{producto.marca}</span>
+            <h3 class="product-card__name">#{producto.nombre}</h3>
+            <span class="product-card__unit">#{producto.unidad}</span>
+            <div class="product-card__prices">
+                <span class="product-card__price">
+                    S/ <h:outputText value="#{producto.precio}">
+                        <f:convertNumber pattern="#,##0.00"/>
+                    </h:outputText>
+                </span>
+                <ui:fragment rendered="#{producto.conDescuento}">
+                    <span class="product-card__price-old">
+                        S/ <h:outputText value="#{producto.precioAntes}">
+                            <f:convertNumber pattern="#,##0.00"/>
+                        </h:outputText>
+                    </span>
+                </ui:fragment>
+            </div>
+            <h:form prependId="false" styleClass="product-card__form">
+                <h:commandButton value="Agregar"
+                                 action="#{carritoBean.agregar(producto.id)}"
+                                 styleClass="btn btn--primary btn--block"/>
+            </h:form>
+        </div>
+    </article>
+</ui:composition>

@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<ui:composition template="/WEB-INF/templates/base.xhtml"
+                xmlns="http://www.w3.org/1999/xhtml"
+                xmlns:h="jakarta.faces.html"
+                xmlns:ui="jakarta.faces.facelets"
+                xmlns:f="jakarta.faces.core">
+
+    <ui:define name="title">Mi carrito - JakartaMarket</ui:define>
+
+    <ui:define name="content">
+        <section class="section container">
+            <header class="page-header">
+                <h1 class="page-title">Mi carrito</h1>
+                <p class="page-lead">Revisa tu pedido antes de ir a pagar.</p>
+            </header>
+
+            <ui:fragment rendered="#{carritoBean.vacio}">
+                <div class="empty-state">
+                    <h3>Tu carrito esta vacio</h3>
+                    <p>Agrega productos desde nuestro catalogo.</p>
+                    <a class="btn btn--primary" href="#{request.contextPath}/index.xhtml">Ir a la tienda</a>
+                </div>
+            </ui:fragment>
+
+            <ui:fragment rendered="#{not carritoBean.vacio}">
+                <div class="cart-layout">
+                    <div class="cart-items">
+                        <ui:repeat value="#{carritoBean.items}" var="it">
+                            <div class="cart-item">
+                                <div class="cart-item__media" style="background: #{it.producto.colorPlaceholder};">
+                                    <span>#{it.producto.marca}</span>
+                                </div>
+                                <div class="cart-item__info">
+                                    <strong>#{it.producto.nombre}</strong>
+                                    <span class="text-soft">#{it.producto.unidad}</span>
+                                </div>
+                                <div class="cart-item__qty">x #{it.cantidad}</div>
+                                <div class="cart-item__price">
+                                    S/ <h:outputText value="#{it.subtotal}">
+                                        <f:convertNumber pattern="#,##0.00"/>
+                                    </h:outputText>
+                                </div>
+                                <h:form prependId="false">
+                                    <h:commandButton value="Quitar"
+                                                     action="#{carritoBean.quitar(it.producto.id)}"
+                                                     styleClass="btn btn--ghost btn--sm"/>
+                                </h:form>
+                            </div>
+                        </ui:repeat>
+                    </div>
+
+                    <aside class="cart-summary">
+                        <h3>Resumen</h3>
+                        <div class="cart-summary__row">
+                            <span>Subtotal (#{carritoBean.totalItems} items)</span>
+                            <strong>S/ <h:outputText value="#{carritoBean.total}">
+                                <f:convertNumber pattern="#,##0.00"/>
+                            </h:outputText></strong>
+                        </div>
+                        <div class="cart-summary__row text-soft">
+                            <span>Envio</span><span>Por calcular</span>
+                        </div>
+                        <div class="cart-summary__total">
+                            <span>Total</span>
+                            <strong>S/ <h:outputText value="#{carritoBean.total}">
+                                <f:convertNumber pattern="#,##0.00"/>
+                            </h:outputText></strong>
+                        </div>
+                        <button type="button" class="btn btn--primary btn--block btn--lg">Ir a pagar</button>
+                        <a class="cart-summary__back" href="#{request.contextPath}/index.xhtml">Seguir comprando</a>
+                    </aside>
+                </div>
+            </ui:fragment>
+        </section>
+    </ui:define>
+</ui:composition>

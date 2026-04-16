@@ -1,0 +1,17 @@
+<ui:composition xmlns="http://www.w3.org/1999/xhtml"
+                xmlns:ui="jakarta.faces.facelets">
+    <div class="topbar">
+        <div class="container topbar__inner">
+            <ul class="topbar__promos">
+                <ui:repeat value="#{layoutBean.promosTop}" var="promo">
+                    <li>#{promo}</li>
+                </ui:repeat>
+            </ul>
+            <ul class="topbar__links">
+                <li><a href="#">Ayuda</a></li>
+                <li><a href="#">Tiendas</a></li>
+                <li><a href="#{request.contextPath}/registro.xhtml">Crear cuenta</a></li>
+            </ul>
+        </div>
+    </div>
+</ui:composition>

@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<ui:composition template="/WEB-INF/templates/base.xhtml"
+                xmlns="http://www.w3.org/1999/xhtml"
+                xmlns:ui="jakarta.faces.facelets">
+
+    <ui:define name="title">Ingresar - JakartaMarket</ui:define>
+
+    <ui:define name="content">
+        <section class="section container auth-wrap">
+            <div class="auth-card">
+                <h1>Ingresa a tu cuenta</h1>
+                <p class="text-soft">Bienvenido de vuelta. Disfruta tus ofertas.</p>
+                <form class="auth-form" onsubmit="return false;">
+                    <label class="field field--full">
+                        <span>Correo electronico</span>
+                        <input type="email" placeholder="tucorreo@ejemplo.com" required="required"/>
+                    </label>
+                    <label class="field field--full">
+                        <span>Contrasena</span>
+                        <input type="password" placeholder="Tu contrasena" required="required"/>
+                    </label>
+                    <div class="auth-form__row">
+                        <label class="auth-check">
+                            <input type="checkbox"/>
+                            <span>Recordarme</span>
+                        </label>
+                        <a href="#" class="auth-link">Olvide mi contrasena</a>
+                    </div>
+                    <button type="submit" class="btn btn--primary btn--block btn--lg">Ingresar</button>
+                    <p class="auth-switch">
+                        No tienes cuenta? <a href="#{request.contextPath}/registro.xhtml">Crea una aqui</a>
+                    </p>
+                </form>
+            </div>
+        </section>
+    </ui:define>
+</ui:composition>

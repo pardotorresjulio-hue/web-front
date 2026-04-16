@@ -1,0 +1,28 @@
+<ui:composition xmlns="http://www.w3.org/1999/xhtml"
+                xmlns:ui="jakarta.faces.facelets">
+    <nav class="navbar">
+        <div class="container navbar__inner">
+            <button type="button" class="navbar__burger">
+                <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+                    <path d="M3 6h18v2H3zM3 11h18v2H3zM3 16h18v2H3z"/>
+                </svg>
+                <span>Todas las categorias</span>
+            </button>
+
+            <ul class="navbar__menu">
+                <ui:repeat value="#{layoutBean.categorias}" var="c">
+                    <li>
+                        <a href="#{request.contextPath}/catalogo.xhtml?cat=#{c.slug}">#{c.nombre}</a>
+                    </li>
+                </ui:repeat>
+            </ul>
+
+            <a class="navbar__offers" href="#{request.contextPath}/catalogo.xhtml?ofertas=1">
+                <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+                    <path d="M20.5 11l-8.5-8.5a1.4 1.4 0 0 0-1-.4H4a2 2 0 0 0-2 2v7.1c0 .4.1.7.4 1L11 20.6a1.4 1.4 0 0 0 2 0l7.5-7.5a1.4 1.4 0 0 0 0-2zM6.5 8a1.5 1.5 0 1 1 0-3 1.5 1.5 0 0 1 0 3z"/>
+                </svg>
+                Ofertas del dia
+            </a>
+        </div>
+    </nav>
+</ui:composition>
