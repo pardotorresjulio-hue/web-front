@@ -10,7 +10,14 @@
             <ui:fragment rendered="#{producto.oferta}">
                 <span class="product-card__badge">OFERTA</span>
             </ui:fragment>
-            <span class="product-card__placeholder">#{producto.marca}</span>
+            <ui:fragment rendered="#{not empty producto.imagen}">
+                <img src="#{request.contextPath}/resources/images/prodcutos/#{producto.imagen}"
+                     alt="#{producto.nombre}"
+                     class="product-card__image"/>
+            </ui:fragment>
+            <ui:fragment rendered="#{empty producto.imagen}">
+                <span class="product-card__placeholder">#{producto.marca}</span>
+            </ui:fragment>
         </div>
         <div class="product-card__body">
             <span class="product-card__brand">#{producto.marca}</span>

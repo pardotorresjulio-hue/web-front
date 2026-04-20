@@ -82,6 +82,12 @@
     letter-spacing: 1px;
     text-transform: uppercase;
 }
+.product-card__image {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center;
+}
 .product-card__discount {
     position: absolute;
     top: 10px;
@@ -503,8 +509,17 @@
     border-radius: var(--radius-md);
     font-size: .9rem;
     color: var(--color-text);
+    transition: all .15s var(--ease);
 }
-.catalog-cats a:hover { background: var(--color-primary-soft); color: var(--color-primary); }
+.catalog-cats a:hover {
+    background: var(--color-primary-soft);
+    color: var(--color-primary);
+}
+.catalog-cats a.is-active {
+    background: var(--color-primary);
+    color: #fff;
+    font-weight: 600;
+}
 
 @media (max-width: 900px) {
     .modal__form { grid-template-columns: 1fr; }
