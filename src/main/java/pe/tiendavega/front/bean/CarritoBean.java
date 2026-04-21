@@ -20,18 +20,24 @@ public class CarritoBean implements Serializable {
     @Inject
     private CatalogoService catalogo;
 
+    @Inject
+    private DeliveryBean delivery;
+
     private final List<ItemCarrito> items = new ArrayList<>();
 
     public void agregar(Long productoId) {
-        Optional<Producto> opt = catalogo.buscarPorId(productoId);
+        Optional<Producto> opt = catalogo.buscarPorId(productoId, delivery.getTiendaIdInt());
         if (opt.isEmpty()) return;
+        Producto producto = opt.get();
+        if (producto.isAgotado()) return;
         for (ItemCarrito it : items) {
             if (it.getProducto().getId().equals(productoId)) {
+                if (it.getCantidad() >= producto.getStock()) return;
                 it.setCantidad(it.getCantidad() + 1);
                 return;
             }
         }
-        items.add(new ItemCarrito(opt.get(), 1));
+        items.add(new ItemCarrito(producto, 1));
     }
 
     public void quitar(Long productoId) {

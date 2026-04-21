@@ -17,6 +17,7 @@ public class Producto implements Serializable {
     private String categoria;
     private boolean oferta;
     private boolean destacado;
+    private int stock;
 
     public Producto() {}
 
@@ -34,6 +35,9 @@ public class Producto implements Serializable {
         this.oferta = oferta;
         this.destacado = destacado;
     }
+
+    public boolean isAgotado() { return stock <= 0; }
+    public boolean isStockBajo() { return stock > 0 && stock <= 5; }
 
     public int getDescuento() {
         if (precioAntes == null || precio == null || precioAntes.signum() == 0) return 0;
@@ -75,4 +79,6 @@ public class Producto implements Serializable {
     public void setOferta(boolean oferta) { this.oferta = oferta; }
     public boolean isDestacado() { return destacado; }
     public void setDestacado(boolean destacado) { this.destacado = destacado; }
+    public int getStock() { return stock; }
+    public void setStock(int stock) { this.stock = stock; }
 }

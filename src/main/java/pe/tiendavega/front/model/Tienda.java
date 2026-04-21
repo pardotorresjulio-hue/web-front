@@ -9,6 +9,7 @@ public class Tienda implements Serializable {
     private String direccion;
     private String distrito;
     private String horario;
+    private String imagenUrl;
 
     public Tienda() {}
 
@@ -18,6 +19,11 @@ public class Tienda implements Serializable {
         this.direccion = direccion;
         this.distrito = distrito;
         this.horario = horario;
+    }
+
+    public Tienda(Long id, String nombre, String direccion, String distrito, String horario, String imagenUrl) {
+        this(id, nombre, direccion, distrito, horario);
+        this.imagenUrl = imagenUrl;
     }
 
     public Long getId() { return id; }
@@ -30,4 +36,6 @@ public class Tienda implements Serializable {
     public void setDistrito(String distrito) { this.distrito = distrito; }
     public String getHorario() { return horario; }
     public void setHorario(String horario) { this.horario = horario; }
+    public String getImagenUrl() { return imagenUrl; }
+    public void setImagenUrl(String imagenUrl) { this.imagenUrl = imagenUrl; }
 }

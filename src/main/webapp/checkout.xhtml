@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<ui:composition template="/WEB-INF/templates/base.xhtml"
+                xmlns="http://www.w3.org/1999/xhtml"
+                xmlns:h="jakarta.faces.html"
+                xmlns:ui="jakarta.faces.facelets"
+                xmlns:f="jakarta.faces.core">
+
+    <ui:define name="title">Confirmar compra - JakartaMarket</ui:define>
+
+    <ui:define name="content">
+        <section class="section container">
+
+            <!-- Estado: carrito vacio y sin pedido confirmado -->
+            <ui:fragment rendered="#{carritoBean.vacio and not checkoutBean.confirmado}">
+                <div class="empty-state">
+                    <h3>Tu carrito esta vacio</h3>
+                    <p>Agrega productos antes de pagar.</p>
+                    <a class="btn btn--primary" href="#{request.contextPath}/index.xhtml">Ir al catalogo</a>
+                </div>
+            </ui:fragment>
+
+            <!-- Estado: confirmado (muestra el codigo de recojo) -->
+            <ui:fragment rendered="#{checkoutBean.confirmado}">
+                <div class="checkout-success">
+                    <div class="checkout-success__badge">&#10004;</div>
+                    <h1>Perfecto, tu pedido esta reservado</h1>
+                    <p class="page-lead">
+                        Acercate a la tienda <strong>#{deliveryBean.tiendaActual.nombre}</strong>
+                        (#{deliveryBean.tiendaActual.direccion}) para recoger tu pedido.
+                    </p>
+                    <div class="checkout-code">
+                        <span class="checkout-code__label">Codigo de recojo</span>
+                        <span class="checkout-code__value">#{checkoutBean.resultado.codigo}</span>
+                    </div>
+                    <dl class="checkout-resumen">
+                        <dt>Cliente</dt><dd>#{checkoutBean.resultado.guestNombre}</dd>
+                        <dt>DNI</dt>    <dd>#{checkoutBean.resultado.guestDni}</dd>
+                        <dt>Telefono</dt><dd>#{checkoutBean.resultado.guestTelefono}</dd>
+                        <dt>Total</dt>  <dd>
+                            S/ <h:outputText value="#{checkoutBean.resultado.total}">
+                                <f:convertNumber pattern="#,##0.00"/>
+                            </h:outputText>
+                        </dd>
+                    </dl>
+                    <a class="btn btn--primary" href="#{request.contextPath}/index.xhtml">Seguir comprando</a>
+                </div>
+            </ui:fragment>
+
+            <!-- Estado: carrito con items y sin confirmar -->
+            <ui:fragment rendered="#{not carritoBean.vacio and not checkoutBean.confirmado}">
+                <header class="page-header">
+                    <h1 class="page-title">Confirmar pedido</h1>
+                    <p class="page-lead">Completa tus datos para generar el codigo de recojo.</p>
+                </header>
+
+                <div class="checkout-layout">
+                    <h:form prependId="false" styleClass="checkout-form">
+                        <section class="filter-group">
+                            <h4 class="filter-group__title">Datos de recojo</h4>
+
+                            <label class="field field--full">
+                                <span>Nombre completo</span>
+                                <h:inputText value="#{checkoutBean.nombreCompleto}"
+                                             required="true"
+                                             requiredMessage="Ingresa tu nombre completo"
+                                             placeholder="Juan Perez Garcia"/>
+                            </label>
+
+                            <label class="field field--full">
+                                <span>Telefono</span>
+                                <h:inputText value="#{checkoutBean.telefono}"
+                                             required="true"
+                                             requiredMessage="Ingresa tu telefono"
+                                             placeholder="987654321"/>
+                            </label>
+
+                            <label class="field field--full">
+                                <span>DNI (8 digitos)</span>
+                                <h:inputText value="#{checkoutBean.dni}"
+                                             required="true"
+                                             requiredMessage="Ingresa tu DNI"
+                                             placeholder="12345678"/>
+                            </label>
+
+                            <ui:fragment rendered="#{not empty checkoutBean.error}">
+                                <p class="checkout-error">#{checkoutBean.error}</p>
+                            </ui:fragment>
+
+                            <div class="checkout-actions">
+                                <a class="btn btn--ghost" href="#{request.contextPath}/carrito.xhtml">Volver al carrito</a>
+                                <h:commandButton value="Confirmar y generar codigo"
+                                                 action="#{checkoutBean.confirmar}"
+                                                 styleClass="btn btn--primary btn--lg"/>
+                            </div>
+                        </section>
+                    </h:form>
+
+                    <aside class="cart-summary">
+                        <h3>Resumen</h3>
+                        <ui:repeat value="#{carritoBean.items}" var="it">
+                            <div class="cart-summary__row">
+                                <span>#{it.cantidad} x #{it.producto.nombre}</span>
+                                <strong>S/ <h:outputText value="#{it.subtotal}">
+                                    <f:convertNumber pattern="#,##0.00"/>
+                                </h:outputText></strong>
+                            </div>
+                        </ui:repeat>
+                        <div class="cart-summary__row text-soft">
+                            <span>Tienda</span>
+                            <span>#{deliveryBean.resumenUbicacion}</span>
+                        </div>
+                        <div class="cart-summary__total">
+                            <span>Total</span>
+                            <strong>S/ <h:outputText value="#{carritoBean.total}">
+                                <f:convertNumber pattern="#,##0.00"/>
+                            </h:outputText></strong>
+                        </div>
+                    </aside>
+                </div>
+            </ui:fragment>
+        </section>
+    </ui:define>
+</ui:composition>

@@ -22,6 +22,26 @@
         <param-value>.xhtml</param-value>
     </context-param>
 
+    <!-- Guardar view state en el form del cliente en vez de en sesion:
+         evita ViewExpiredException cuando se hace POST desde el modal
+         (delivery-modal) incluido en el template base sobre paginas
+         @ViewScoped como catalogo.xhtml. -->
+    <context-param>
+        <param-name>jakarta.faces.STATE_SAVING_METHOD</param-name>
+        <param-value>client</param-value>
+    </context-param>
+
+    <!-- Clave HMAC fija para firmar el ViewState.
+         Sin esto, Mojarra genera una clave aleatoria en cada arranque y los
+         forms que el browser tenia cacheados fallan con "MAC did not verify!"
+         despues de cada wildfly:redeploy. Con una clave fija, el ViewState
+         sobrevive redeploys. NOTA: es una clave DEV; en prod va en una
+         variable de entorno. -->
+    <context-param>
+        <param-name>com.sun.faces.ClientStateSavingPassword</param-name>
+        <param-value>jakartamarket-dev-viewstate-2026</param-value>
+    </context-param>
+
     <servlet>
         <servlet-name>Faces Servlet</servlet-name>
         <servlet-class>jakarta.faces.webapp.FacesServlet</servlet-class>

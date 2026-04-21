@@ -2,18 +2,22 @@
                 xmlns:h="jakarta.faces.html"
                 xmlns:ui="jakarta.faces.facelets"
                 xmlns:f="jakarta.faces.core">
-    <article class="product-card">
+    <article class="product-card #{producto.agotado ? 'product-card--soldout' : ''}">
         <div class="product-card__media" style="background: #{producto.colorPlaceholder};">
-            <ui:fragment rendered="#{producto.conDescuento}">
+            <ui:fragment rendered="#{producto.conDescuento and not producto.agotado}">
                 <span class="product-card__discount">-#{producto.descuento}%</span>
             </ui:fragment>
-            <ui:fragment rendered="#{producto.oferta}">
+            <ui:fragment rendered="#{producto.oferta and not producto.agotado}">
                 <span class="product-card__badge">OFERTA</span>
             </ui:fragment>
+            <ui:fragment rendered="#{producto.agotado}">
+                <span class="product-card__badge product-card__badge--soldout">AGOTADO</span>
+            </ui:fragment>
             <ui:fragment rendered="#{not empty producto.imagen}">
-                <img src="#{request.contextPath}/resources/images/prodcutos/#{producto.imagen}"
+                <img src="#{producto.imagen}"
                      alt="#{producto.nombre}"
-                     class="product-card__image"/>
+                     class="product-card__image"
+                     loading="lazy"/>
             </ui:fragment>
             <ui:fragment rendered="#{empty producto.imagen}">
                 <span class="product-card__placeholder">#{producto.marca}</span>
@@ -37,11 +41,20 @@
                     </span>
                 </ui:fragment>
             </div>
-            <h:form prependId="false" styleClass="product-card__form">
-                <h:commandButton value="Agregar"
-                                 action="#{carritoBean.agregar(producto.id)}"
-                                 styleClass="btn btn--primary btn--block"/>
-            </h:form>
+            <div class="product-card__stock #{producto.agotado ? 'product-card__stock--out' : (producto.stockBajo ? 'product-card__stock--low' : '')}">
+                <ui:fragment rendered="#{producto.agotado}">Sin stock</ui:fragment>
+                <ui:fragment rendered="#{not producto.agotado}">Stock: #{producto.stock}</ui:fragment>
+            </div>
+            <form method="POST"
+                  action="#{request.contextPath}/carrito/agregar"
+                  class="product-card__form">
+                <input type="hidden" name="productoId" value="#{producto.id}"/>
+                <button type="submit"
+                        disabled="#{producto.agotado ? 'disabled' : null}"
+                        class="btn btn--primary btn--block #{producto.agotado ? 'btn--disabled' : ''}">
+                    #{producto.agotado ? 'Agotado' : 'Agregar'}
+                </button>
+            </form>
         </div>
     </article>
 </ui:composition>

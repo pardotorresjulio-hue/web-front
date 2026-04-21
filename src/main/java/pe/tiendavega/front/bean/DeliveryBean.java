@@ -33,8 +33,20 @@ public class DeliveryBean implements Serializable {
                 .orElse("Elige tu tienda");
     }
 
+    public Tienda getTiendaActual() {
+        return catalogo.buscarTienda(tiendaId);
+    }
+
+    public Integer getTiendaIdInt() {
+        return tiendaId == null ? null : tiendaId.intValue();
+    }
+
     public List<Tienda> getTiendas() { return catalogo.listarTiendas(); }
 
     public Long getTiendaId()         { return tiendaId; }
     public void setTiendaId(Long id)  { this.tiendaId = id; }
+
+    public String confirmar() {
+        return "/index.xhtml?faces-redirect=true";
+    }
 }

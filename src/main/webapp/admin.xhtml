@@ -1,0 +1,415 @@
+<!DOCTYPE html>
+<ui:composition template="/WEB-INF/templates/base.xhtml"
+                xmlns="http://www.w3.org/1999/xhtml"
+                xmlns:ui="jakarta.faces.facelets"
+                xmlns:h="jakarta.faces.html"
+                xmlns:f="jakarta.faces.core">
+
+    <ui:define name="title">Admin - JakartaMarket</ui:define>
+
+    <ui:define name="content">
+        <section class="section container">
+
+            <ui:fragment rendered="#{not adminBean.authed}">
+                <div class="empty-state">
+                    <h3>Sesion expirada</h3>
+                    <p>Inicia sesion como administrador para continuar.</p>
+                    <a class="btn btn--primary" href="#{request.contextPath}/login.xhtml">Ir al login</a>
+                </div>
+            </ui:fragment>
+
+            <ui:fragment rendered="#{adminBean.authed}">
+
+                <header class="page-header">
+                    <h1 class="page-title">Panel de administracion</h1>
+                    <p class="page-lead">
+                        Hola, <strong>#{adminBean.correoAdmin}</strong> ·
+                        <form method="POST" action="#{request.contextPath}/admin/logout" style="display:inline">
+                            <button type="submit" class="btn btn--ghost btn--sm">Cerrar sesion</button>
+                        </form>
+                    </p>
+                </header>
+
+                <ui:fragment rendered="#{not empty adminBean.flashOk and adminBean.flashOk ne '0'}">
+                    <div class="admin-flash admin-flash--ok">Operacion exitosa (#{adminBean.flashOk})</div>
+                </ui:fragment>
+                <ui:fragment rendered="#{not empty adminBean.flashErr and adminBean.flashErr ne '0'}">
+                    <div class="admin-flash admin-flash--err">Errores: #{adminBean.flashErr}</div>
+                </ui:fragment>
+
+                <nav class="admin-tabs">
+                    <a class="admin-tab #{adminBean.tabActivo eq 'crear'   ? 'is-active' : ''}" href="?tab=crear">Crear producto</a>
+                    <a class="admin-tab #{adminBean.tabActivo eq 'stock'   ? 'is-active' : ''}" href="?tab=stock">Stock por tienda</a>
+                    <a class="admin-tab #{adminBean.tabActivo eq 'imagen'  ? 'is-active' : ''}" href="?tab=imagen">Imagenes</a>
+                    <a class="admin-tab #{adminBean.tabActivo eq 'oferta'  ? 'is-active' : ''}" href="?tab=oferta">Ofertas por tienda</a>
+                    <a class="admin-tab #{adminBean.tabActivo eq 'tiendas' ? 'is-active' : ''}" href="?tab=tiendas">Tiendas</a>
+                    <a class="admin-tab #{adminBean.tabActivo eq 'admin'   ? 'is-active' : ''}" href="?tab=admin">Crear admin</a>
+                </nav>
+
+                <!-- TAB 1: CREAR PRODUCTO (con upload de imagen) -->
+                <ui:fragment rendered="#{adminBean.tabActivo eq 'crear'}">
+                    <div class="admin-card">
+                        <h2>Nuevo producto</h2>
+                        <form method="POST"
+                              action="#{request.contextPath}/admin/producto/crear-con-imagen"
+                              enctype="multipart/form-data"
+                              class="admin-form">
+                            <div class="admin-grid-2">
+                                <label class="field">
+                                    <span>Descripcion</span>
+                                    <input type="text" name="descripcion" required="required" placeholder="Arroz Costeno Superior 5kg"/>
+                                </label>
+                                <label class="field">
+                                    <span>SKU</span>
+                                    <input type="text" name="sku" placeholder="JM-NEW-001"/>
+                                </label>
+                                <label class="field">
+                                    <span>Marca</span>
+                                    <select name="marcaId" required="required">
+                                        <option value="">-- Elige marca --</option>
+                                        <ui:repeat value="#{adminBean.marcas}" var="m">
+                                            <option value="#{m.id}">#{m.nombre}</option>
+                                        </ui:repeat>
+                                    </select>
+                                </label>
+                                <label class="field">
+                                    <span>Categoria (ID)</span>
+                                    <input type="number" name="categoriaId" required="required" placeholder="1"/>
+                                </label>
+                                <label class="field">
+                                    <span>Unidad</span>
+                                    <input type="text" name="unidad" placeholder="Bolsa 5 kg"/>
+                                </label>
+                                <label class="field">
+                                    <span>Imagen (archivo)</span>
+                                    <input type="file" name="file" accept="image/*"/>
+                                </label>
+                                <label class="field">
+                                    <span>Precio lista</span>
+                                    <input type="number" step="0.01" name="precioLista" required="required" placeholder="29.90"/>
+                                </label>
+                                <label class="field">
+                                    <span>Precio online</span>
+                                    <input type="number" step="0.01" name="precioOnline" placeholder="24.90"/>
+                                </label>
+                                <label class="field">
+                                    <span>Stock inicial (por tienda)</span>
+                                    <input type="number" name="stockInicial" placeholder="0"/>
+                                </label>
+                            </div>
+                            <button type="submit" class="btn btn--primary btn--lg">Crear producto</button>
+                        </form>
+                        <p class="text-soft">La imagen se sube al backend y se asocia al producto. El stock inicial se replica en todas las tiendas activas.</p>
+                    </div>
+                </ui:fragment>
+
+                <!-- TAB 2: STOCK POR TIENDA (multi-seleccion) -->
+                <ui:fragment rendered="#{adminBean.tabActivo eq 'stock'}">
+                    <div class="admin-card">
+                        <h2>Stock por tienda</h2>
+
+                        <form method="GET" action="#{request.contextPath}/admin.xhtml" class="admin-filter">
+                            <input type="hidden" name="tab" value="stock"/>
+                            <label class="field">
+                                <span>Tienda</span>
+                                <select name="tienda" onchange="this.form.submit()">
+                                    <option value="">-- Elige tienda --</option>
+                                    <ui:repeat value="#{adminBean.tiendas}" var="t">
+                                        <option value="#{t.id}" selected="#{t.id eq adminBean.tiendaSeleccionada ? 'selected' : null}">#{t.nombre}</option>
+                                    </ui:repeat>
+                                </select>
+                            </label>
+                            <label class="field">
+                                <span>Departamento</span>
+                                <select name="dep" onchange="this.form.submit()">
+                                    <option value="">-- Todos --</option>
+                                    <ui:repeat value="#{adminBean.departamentos}" var="d">
+                                        <option value="#{d.id}" selected="#{d.id eq adminBean.depFiltro ? 'selected' : null}">#{d.nombre}</option>
+                                    </ui:repeat>
+                                </select>
+                            </label>
+                        </form>
+
+                        <ui:fragment rendered="#{not empty adminBean.tiendaSeleccionada and not empty adminBean.depFiltro}">
+                            <form method="POST" action="#{request.contextPath}/admin/producto/stock-bulk">
+                                <input type="hidden" name="tiendaId" value="#{adminBean.tiendaSeleccionada}"/>
+                                <input type="hidden" name="dep"       value="#{adminBean.depFiltro}"/>
+                                <table class="admin-table">
+                                    <thead>
+                                        <tr>
+                                            <th><input type="checkbox" onclick="document.querySelectorAll('input[name=sel]').forEach(function(cb){cb.checked=this.checked}.bind(this))"/></th>
+                                            <th></th>
+                                            <th>ID</th>
+                                            <th>Descripcion</th>
+                                            <th>Marca</th>
+                                            <th>Stock actual</th>
+                                            <th>Nuevo stock</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <ui:repeat value="#{adminBean.productosListado}" var="p">
+                                            <tr>
+                                                <td><input type="checkbox" name="sel" value="#{p.id}"/></td>
+                                                <td>
+                                                    <ui:fragment rendered="#{not empty p.imagenUrl}">
+                                                        <img src="/web-back/api/v1/producto/imagen/#{p.imagenUrl}"
+                                                             class="admin-thumb" alt=""/>
+                                                    </ui:fragment>
+                                                </td>
+                                                <td>#{p.id}</td>
+                                                <td>#{p.descripcion}</td>
+                                                <td>#{p.marcaNombre}</td>
+                                                <td>#{p.stock}</td>
+                                                <td>
+                                                    <input type="number" name="stock_#{p.id}" min="0" placeholder="#{p.stock}" class="admin-cell-input"/>
+                                                </td>
+                                            </tr>
+                                        </ui:repeat>
+                                    </tbody>
+                                </table>
+                                <div class="admin-actions-bottom">
+                                    <button type="submit" class="btn btn--primary btn--lg">Aplicar cambios a seleccionados</button>
+                                </div>
+                            </form>
+                        </ui:fragment>
+                    </div>
+                </ui:fragment>
+
+                <!-- TAB 3: IMAGENES (upload por producto) -->
+                <ui:fragment rendered="#{adminBean.tabActivo eq 'imagen'}">
+                    <div class="admin-card">
+                        <h2>Imagenes de producto (global)</h2>
+                        <p class="text-soft">Las imagenes son las mismas para todas las tiendas.</p>
+
+                        <form method="GET" action="#{request.contextPath}/admin.xhtml" class="admin-filter">
+                            <input type="hidden" name="tab" value="imagen"/>
+                            <label class="field">
+                                <span>Departamento</span>
+                                <select name="dep" onchange="this.form.submit()">
+                                    <option value="">-- Elige departamento --</option>
+                                    <ui:repeat value="#{adminBean.departamentos}" var="d">
+                                        <option value="#{d.id}" selected="#{d.id eq adminBean.depFiltro ? 'selected' : null}">#{d.nombre}</option>
+                                    </ui:repeat>
+                                </select>
+                            </label>
+                        </form>
+
+                        <ui:fragment rendered="#{not empty adminBean.depFiltro}">
+                            <form method="POST"
+                                  action="#{request.contextPath}/admin/producto/imagen-bulk"
+                                  enctype="multipart/form-data">
+                                <input type="hidden" name="dep" value="#{adminBean.depFiltro}"/>
+                                <p class="text-soft">Elige un archivo en las filas que quieras actualizar y dale una sola vez al boton del final.</p>
+                                <table class="admin-table">
+                                    <thead><tr><th>Actual</th><th>Preview</th><th>ID</th><th>Descripcion</th><th>Nueva imagen</th></tr></thead>
+                                    <tbody>
+                                        <ui:repeat value="#{adminBean.productosListado}" var="p">
+                                            <tr>
+                                                <td>
+                                                    <ui:fragment rendered="#{not empty p.imagenUrl}">
+                                                        <img src="/web-back/api/v1/producto/imagen/#{p.imagenUrl}"
+                                                             class="admin-thumb admin-thumb--lg" alt=""/>
+                                                    </ui:fragment>
+                                                    <ui:fragment rendered="#{empty p.imagenUrl}">
+                                                        <span class="admin-nothumb">sin imagen</span>
+                                                    </ui:fragment>
+                                                </td>
+                                                <td>
+                                                    <img id="preview_#{p.id}" src=""
+                                                         class="admin-thumb admin-thumb--lg admin-preview" alt=""
+                                                         style="display:none"/>
+                                                </td>
+                                                <td>#{p.id}</td>
+                                                <td>#{p.descripcion}</td>
+                                                <td>
+                                                    <input type="file"
+                                                           name="file_#{p.id}"
+                                                           accept="image/*"
+                                                           onchange="jmPreview(this,'preview_#{p.id}')"/>
+                                                </td>
+                                            </tr>
+                                        </ui:repeat>
+                                    </tbody>
+                                </table>
+                                <div class="admin-actions-bottom">
+                                    <button type="submit" class="btn btn--primary btn--lg">Aplicar imagenes seleccionadas</button>
+                                </div>
+                            </form>
+                            <script>
+                                function jmPreview(input, imgId){
+                                    var img = document.getElementById(imgId);
+                                    if (!img || !input.files || !input.files[0]) return;
+                                    img.src = URL.createObjectURL(input.files[0]);
+                                    img.style.display = 'inline-block';
+                                }
+                            </script>
+                        </ui:fragment>
+                    </div>
+                </ui:fragment>
+
+                <!-- TAB 4: OFERTAS POR TIENDA (multi-seleccion) -->
+                <ui:fragment rendered="#{adminBean.tabActivo eq 'oferta'}">
+                    <div class="admin-card">
+                        <h2>Ofertas por tienda (50% off al activar)</h2>
+
+                        <form method="GET" action="#{request.contextPath}/admin.xhtml" class="admin-filter">
+                            <input type="hidden" name="tab" value="oferta"/>
+                            <label class="field">
+                                <span>Tienda</span>
+                                <select name="tienda" onchange="this.form.submit()">
+                                    <option value="">-- Elige tienda --</option>
+                                    <ui:repeat value="#{adminBean.tiendas}" var="t">
+                                        <option value="#{t.id}" selected="#{t.id eq adminBean.tiendaSeleccionada ? 'selected' : null}">#{t.nombre}</option>
+                                    </ui:repeat>
+                                </select>
+                            </label>
+                            <label class="field">
+                                <span>Departamento</span>
+                                <select name="dep" onchange="this.form.submit()">
+                                    <option value="">-- Elige --</option>
+                                    <ui:repeat value="#{adminBean.departamentos}" var="d">
+                                        <option value="#{d.id}" selected="#{d.id eq adminBean.depFiltro ? 'selected' : null}">#{d.nombre}</option>
+                                    </ui:repeat>
+                                </select>
+                            </label>
+                        </form>
+
+                        <ui:fragment rendered="#{not empty adminBean.tiendaSeleccionada and not empty adminBean.depFiltro}">
+                            <form method="POST" action="#{request.contextPath}/admin/producto/oferta-bulk">
+                                <input type="hidden" name="tiendaId" value="#{adminBean.tiendaSeleccionada}"/>
+                                <input type="hidden" name="dep"       value="#{adminBean.depFiltro}"/>
+                                <table class="admin-table">
+                                    <thead>
+                                        <tr>
+                                            <th><input type="checkbox" onclick="document.querySelectorAll('input[name=sel]').forEach(function(cb){cb.checked=this.checked}.bind(this))"/></th>
+                                            <th></th>
+                                            <th>ID</th>
+                                            <th>Descripcion</th>
+                                            <th>Precio</th>
+                                            <th>En oferta</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <ui:repeat value="#{adminBean.productosListado}" var="p">
+                                            <tr>
+                                                <td><input type="checkbox" name="sel" value="#{p.id}"/></td>
+                                                <td>
+                                                    <ui:fragment rendered="#{not empty p.imagenUrl}">
+                                                        <img src="/web-back/api/v1/producto/imagen/#{p.imagenUrl}"
+                                                             class="admin-thumb" alt=""/>
+                                                    </ui:fragment>
+                                                </td>
+                                                <td>#{p.id}</td>
+                                                <td>#{p.descripcion}</td>
+                                                <td>
+                                                    S/ <h:outputText value="#{p.precioOnline}">
+                                                        <f:convertNumber pattern="#,##0.00"/>
+                                                    </h:outputText>
+                                                </td>
+                                                <td>#{p.oferta ? 'SI' : 'no'}</td>
+                                            </tr>
+                                        </ui:repeat>
+                                    </tbody>
+                                </table>
+                                <div class="admin-actions-bottom">
+                                    <button type="submit" name="accion" value="activar" class="btn btn--primary btn--lg">Activar oferta en seleccionados</button>
+                                    <button type="submit" name="accion" value="quitar"  class="btn btn--ghost btn--lg">Quitar oferta de seleccionados</button>
+                                </div>
+                            </form>
+                        </ui:fragment>
+                    </div>
+                </ui:fragment>
+
+                <!-- TAB 5: TIENDAS (listar + crear + subir imagen + editar) -->
+                <ui:fragment rendered="#{adminBean.tabActivo eq 'tiendas'}">
+                    <div class="admin-card">
+                        <h2>Nueva tienda</h2>
+                        <form method="POST" action="#{request.contextPath}/admin/tienda/crear" class="admin-form">
+                            <div class="admin-grid-2">
+                                <label class="field"><span>Nombre</span>
+                                    <input type="text" name="nombre" required="required" placeholder="JakartaMarket Barranco"/></label>
+                                <label class="field"><span>Direccion</span>
+                                    <input type="text" name="direccion" required="required" placeholder="Av. Grau 500"/></label>
+                                <label class="field"><span>Codigo ubigeo (6 digitos)</span>
+                                    <input type="text" name="codUbigeo" required="required" pattern="\d{6}" placeholder="150104"/></label>
+                                <label class="field"><span>Horario</span>
+                                    <input type="text" name="horario" placeholder="Lun-Dom 7:00-22:00"/></label>
+                                <label class="field"><span>Telefono</span>
+                                    <input type="text" name="telefono" placeholder="987654321"/></label>
+                                <label class="field"><span>Imagen (filename, opcional)</span>
+                                    <input type="text" name="imagenUrl" placeholder="tienda-barranco.webp"/></label>
+                            </div>
+                            <button type="submit" class="btn btn--primary btn--lg">Crear tienda</button>
+                        </form>
+                    </div>
+
+                    <div class="admin-card">
+                        <h2>Tiendas existentes</h2>
+                        <p class="text-soft">Edita los datos o sube una imagen por fila.</p>
+                        <table class="admin-table">
+                            <thead><tr><th>ID</th><th>Imagen</th><th>Nombre</th><th>Direccion</th><th>Ubigeo</th><th>Horario</th><th>Telefono</th><th>Imagen nueva</th><th>Acciones</th></tr></thead>
+                            <tbody>
+                                <ui:repeat value="#{tiendasBean.tiendas}" var="t">
+                                    <tr>
+                                        <td>#{t.id}</td>
+                                        <td>
+                                            <ui:fragment rendered="#{not empty t.imagenUrl}">
+                                                <img src="/web-back/api/v1/producto/imagen/#{t.imagenUrl}" class="admin-thumb" alt=""/>
+                                            </ui:fragment>
+                                            <ui:fragment rendered="#{empty t.imagenUrl}">
+                                                <span class="admin-nothumb" style="width:40px;height:40px;line-height:40px">-</span>
+                                            </ui:fragment>
+                                        </td>
+                                        <td colspan="5">
+                                            <form method="POST" action="#{request.contextPath}/admin/tienda/actualizar" class="admin-form" style="gap:6px">
+                                                <input type="hidden" name="id" value="#{t.id}"/>
+                                                <div class="admin-grid-2">
+                                                    <input type="text" name="nombre"    value="#{t.nombre}"    placeholder="Nombre"/>
+                                                    <input type="text" name="direccion" value="#{t.direccion}" placeholder="Direccion"/>
+                                                    <input type="text" name="codUbigeo" value="#{t.codUbigeo}" placeholder="Ubigeo"/>
+                                                    <input type="text" name="horario"   value="#{t.horario}"   placeholder="Horario"/>
+                                                    <input type="text" name="telefono"  value="#{t.telefono}"  placeholder="Telefono"/>
+                                                </div>
+                                                <button type="submit" class="btn btn--outline btn--sm">Guardar cambios</button>
+                                            </form>
+                                        </td>
+                                        <td>
+                                            <form method="POST" action="#{request.contextPath}/admin/tienda/imagen-upload" enctype="multipart/form-data" class="admin-inline-form">
+                                                <input type="hidden" name="tiendaId" value="#{t.id}"/>
+                                                <input type="file" name="file" accept="image/*"/>
+                                                <button type="submit" class="btn btn--outline btn--sm">Subir</button>
+                                            </form>
+                                        </td>
+                                        <td></td>
+                                    </tr>
+                                </ui:repeat>
+                            </tbody>
+                        </table>
+                    </div>
+                </ui:fragment>
+
+                <!-- TAB 6: CREAR ADMIN -->
+                <ui:fragment rendered="#{adminBean.tabActivo eq 'admin'}">
+                    <div class="admin-card">
+                        <h2>Crear usuario administrador</h2>
+                        <p class="text-soft">Solo los admins pueden crear otros admins. Estas cuentas tienen acceso completo al panel.</p>
+                        <form method="POST" action="#{request.contextPath}/admin/cliente/crear-admin" class="admin-form">
+                            <div class="admin-grid-2">
+                                <label class="field"><span>Correo</span>
+                                    <input type="email" name="correo" required="required" placeholder="nuevo-admin@jakartamarket.pe"/></label>
+                                <label class="field"><span>Contrasena</span>
+                                    <input type="password" name="clave" required="required" minlength="6"/></label>
+                                <label class="field"><span>Nombres</span>
+                                    <input type="text" name="nombres" required="required" placeholder="Ana"/></label>
+                                <label class="field"><span>Apellidos</span>
+                                    <input type="text" name="apellidos" placeholder="Torres"/></label>
+                            </div>
+                            <button type="submit" class="btn btn--primary btn--lg">Crear admin</button>
+                        </form>
+                    </div>
+                </ui:fragment>
+
+            </ui:fragment>
+        </section>
+    </ui:define>
+</ui:composition>

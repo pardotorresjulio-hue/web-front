@@ -2,17 +2,48 @@
                 xmlns:ui="jakarta.faces.facelets">
     <nav class="navbar">
         <div class="container navbar__inner">
-            <button type="button" class="navbar__burger">
-                <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
-                    <path d="M3 6h18v2H3zM3 11h18v2H3zM3 16h18v2H3z"/>
-                </svg>
-                <span>Todas las categorias</span>
-            </button>
 
-            <ul class="navbar__menu">
-                <ui:repeat value="#{layoutBean.categorias}" var="c">
+            <div class="mega">
+                <button type="button" class="mega__trigger">
+                    <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+                        <path d="M3 6h18v2H3zM3 11h18v2H3zM3 16h18v2H3z"/>
+                    </svg>
+                    <span>Todas las categorias</span>
+                </button>
+
+                <div class="mega__panel">
+                    <ul class="mega__deps">
+                        <ui:repeat value="#{layoutBean.menu}" var="d">
+                            <li class="mega__dep">
+                                <a class="mega__dep-link"
+                                   href="#{request.contextPath}/catalogo.xhtml?dep=#{d.id}">
+                                    <span class="mega__dep-name">#{d.nombre}</span>
+                                    <svg class="mega__arrow" viewBox="0 0 24 24" aria-hidden="true">
+                                        <path d="M9 6l6 6-6 6"/>
+                                    </svg>
+                                </a>
+                                <div class="mega__flyout">
+                                    <h4 class="mega__flyout-title">#{d.nombre}</h4>
+                                    <a class="mega__flyout-all"
+                                       href="#{request.contextPath}/catalogo.xhtml?dep=#{d.id}">Ver todo</a>
+                                    <ul class="mega__groups">
+                                        <ui:repeat value="#{d.grupos}" var="g">
+                                            <li>
+                                                <a href="#{request.contextPath}/catalogo.xhtml?dep=#{d.id}&amp;grupo=#{g.id}">#{g.nombre}</a>
+                                            </li>
+                                        </ui:repeat>
+                                    </ul>
+                                </div>
+                            </li>
+                        </ui:repeat>
+                    </ul>
+                </div>
+            </div>
+
+            <ul class="navbar__quick">
+                <ui:repeat value="#{layoutBean.categorias}" var="c" varStatus="st">
                     <li>
-                        <a href="#{request.contextPath}/catalogo.xhtml?cat=#{c.slug}">#{c.nombre}</a>
+                        <a href="#{request.contextPath}/catalogo.xhtml?dep=#{c.id}">#{c.nombre}</a>
                     </li>
                 </ui:repeat>
             </ul>

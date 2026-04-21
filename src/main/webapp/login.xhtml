@@ -8,28 +8,31 @@
     <ui:define name="content">
         <section class="section container auth-wrap">
             <div class="auth-card">
-                <h1>Ingresa a tu cuenta</h1>
-                <p class="text-soft">Bienvenido de vuelta. Disfruta tus ofertas.</p>
-                <form class="auth-form" onsubmit="return false;">
+                <h1>Panel administrador</h1>
+                <p class="text-soft">Solo usuarios con rol <strong>ADMIN</strong> pueden ingresar.</p>
+
+                <ui:fragment rendered="#{not empty param.error}">
+                    <div class="checkout-error" style="margin-bottom:14px;">
+                        <ui:fragment rendered="#{param.error == 'creds'}">Credenciales invalidas.</ui:fragment>
+                        <ui:fragment rendered="#{param.error == 'norol'}">Tu cuenta no tiene permisos de administrador.</ui:fragment>
+                        <ui:fragment rendered="#{param.error == 'empty'}">Completa correo y contrasena.</ui:fragment>
+                        <ui:fragment rendered="#{param.error == 'noauth'}">Sesion expirada, inicia sesion nuevamente.</ui:fragment>
+                        <ui:fragment rendered="#{param.error == 'net' or param.error == 'server' or param.error == 'notoken'}">
+                            No se pudo contactar al backend. Intenta en un momento.
+                        </ui:fragment>
+                    </div>
+                </ui:fragment>
+
+                <form method="POST" action="#{request.contextPath}/admin/login" class="auth-form">
                     <label class="field field--full">
                         <span>Correo electronico</span>
-                        <input type="email" placeholder="tucorreo@ejemplo.com" required="required"/>
+                        <input type="email" name="correo" placeholder="admin@jakartamarket.pe" required="required"/>
                     </label>
                     <label class="field field--full">
                         <span>Contrasena</span>
-                        <input type="password" placeholder="Tu contrasena" required="required"/>
+                        <input type="password" name="clave" placeholder="Tu contrasena" required="required"/>
                     </label>
-                    <div class="auth-form__row">
-                        <label class="auth-check">
-                            <input type="checkbox"/>
-                            <span>Recordarme</span>
-                        </label>
-                        <a href="#" class="auth-link">Olvide mi contrasena</a>
-                    </div>
                     <button type="submit" class="btn btn--primary btn--block btn--lg">Ingresar</button>
-                    <p class="auth-switch">
-                        No tienes cuenta? <a href="#{request.contextPath}/registro.xhtml">Crea una aqui</a>
-                    </p>
                 </form>
             </div>
         </section>

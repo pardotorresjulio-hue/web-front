@@ -17,8 +17,17 @@ import java.util.List;
 @ViewScoped
 public class HomeBean implements Serializable {
 
+    private static final int DEP_ABARROTES = 1;
+    private static final int DEP_BEBIDAS   = 2;
+    private static final int DEP_DESAYUNO  = 3;
+    private static final int DEP_LIMPIEZA  = 4;
+    private static final int DEP_MASCOTAS  = 6;
+
     @Inject
     private CatalogoService catalogo;
+
+    @Inject
+    private DeliveryBean delivery;
 
     private List<Banner>    banners;
     private List<Categoria> accesosRapidos;
@@ -32,14 +41,15 @@ public class HomeBean implements Serializable {
 
     @PostConstruct
     public void init() {
+        Integer tid    = delivery.getTiendaIdInt();
         banners        = catalogo.listarBanners();
         accesosRapidos = catalogo.listarCategorias();
         ofertas        = catalogo.listarOfertas();
-        abarrotes      = catalogo.listarPorCategoria("abarrotes", 6);
-        desayuno       = catalogo.listarPorCategoria("desayuno",  6);
-        bebidas        = catalogo.listarPorCategoria("bebidas",   6);
-        limpieza       = catalogo.listarPorCategoria("limpieza",  6);
-        mascotas       = catalogo.listarPorCategoria("mascotas",  6);
+        abarrotes      = catalogo.listarPorDepartamento(DEP_ABARROTES, tid, 6);
+        desayuno       = catalogo.listarPorDepartamento(DEP_DESAYUNO,  tid, 6);
+        bebidas        = catalogo.listarPorDepartamento(DEP_BEBIDAS,   tid, 6);
+        limpieza       = catalogo.listarPorDepartamento(DEP_LIMPIEZA,  tid, 6);
+        mascotas       = catalogo.listarPorDepartamento(DEP_MASCOTAS,  tid, 6);
         beneficios     = catalogo.listarBeneficios();
     }
 

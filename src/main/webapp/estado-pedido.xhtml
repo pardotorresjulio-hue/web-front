@@ -1,0 +1,19 @@
+<!DOCTYPE html>
+<ui:composition template="/WEB-INF/templates/base.xhtml"
+                xmlns="http://www.w3.org/1999/xhtml"
+                xmlns:ui="jakarta.faces.facelets">
+    <ui:define name="title">Estado de mi pedido - JakartaMarket</ui:define>
+    <ui:define name="content">
+        <section class="section container static-page">
+            <h1 class="page-title">Estado de mi pedido</h1>
+            <p class="page-lead">Consulta tu codigo de recojo en cualquiera de nuestras tiendas.</p>
+            <p>Si aun no recibes tu codigo o lo perdiste, contactanos:</p>
+            <ul>
+                <li>📞 <strong>(01) 555-4455</strong></li>
+                <li>✉ <a href="mailto:hola@jakartamarket.pe">hola@jakartamarket.pe</a></li>
+                <li>⏰ Lun-Dom 7:00 - 23:00</li>
+            </ul>
+            <a class="btn btn--primary" href="#{request.contextPath}/index.xhtml">Volver al catalogo</a>
+        </section>
+    </ui:define>
+</ui:composition>

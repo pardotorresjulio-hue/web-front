@@ -9,69 +9,36 @@
             </div>
 
             <div class="modal__pane is-active" data-pane="tienda">
-                <form class="modal__form" onsubmit="window.jakartaMarket.closeModal('delivery'); return false;">
+                <form method="POST" action="#{request.contextPath}/tienda/seleccionar" class="modal__form">
                     <p class="text-soft modal__hint">Recogeras tu pedido gratis en cualquiera de nuestras tiendas JakartaMarket.</p>
 
-                    <label class="field field--full">
-                        <span>Busca por distrito</span>
-                        <select>
-                            <option>Todos los distritos</option>
-                            <option>Ate</option>
-                            <option>Cercado de Lima</option>
-                            <option>Chorrillos</option>
-                            <option>La Molina</option>
-                            <option>Los Olivos</option>
-                            <option>Miraflores</option>
-                            <option>San Borja</option>
-                            <option>San Isidro</option>
-                            <option>San Juan de Miraflores</option>
-                            <option>San Juan de Lurigancho</option>
-                            <option>Santiago de Surco</option>
-                            <option>Villa El Salvador</option>
-                        </select>
-                    </label>
-
                     <ul class="tienda-list">
-                        <li class="tienda-item">
-                            <label>
-                                <input type="radio" name="tienda-pickup" value="1" checked="checked"/>
-                                <div class="tienda-info">
-                                    <strong>JakartaMarket Ate</strong>
-                                    <span>Av. La Estrella 286, Ate</span>
-                                    <small>Lun-Dom 7:00 - 22:00</small>
-                                </div>
-                            </label>
-                        </li>
-                        <li class="tienda-item">
-                            <label>
-                                <input type="radio" name="tienda-pickup" value="2"/>
-                                <div class="tienda-info">
-                                    <strong>JakartaMarket Chorrillos</strong>
-                                    <span>Jr. Genaro Numa Llona 200, Chorrillos</span>
-                                    <small>Lun-Dom 7:00 - 22:00</small>
-                                </div>
-                            </label>
-                        </li>
-                        <li class="tienda-item">
-                            <label>
-                                <input type="radio" name="tienda-pickup" value="3"/>
-                                <div class="tienda-info">
-                                    <strong>JakartaMarket San Juan</strong>
-                                    <span>Av. Los Heroes 890, San Juan de Miraflores</span>
-                                    <small>Lun-Dom 7:00 - 22:00</small>
-                                </div>
-                            </label>
-                        </li>
-                        <li class="tienda-item">
-                            <label>
-                                <input type="radio" name="tienda-pickup" value="4"/>
-                                <div class="tienda-info">
-                                    <strong>JakartaMarket Centro</strong>
-                                    <span>Av. Abancay 545, Cercado de Lima</span>
-                                    <small>Lun-Dom 7:00 - 22:00</small>
-                                </div>
-                            </label>
-                        </li>
+                        <ui:repeat value="#{deliveryBean.tiendas}" var="t">
+                            <li class="tienda-item">
+                                <label>
+                                    <input type="radio"
+                                           name="tiendaId"
+                                           value="#{t.id}"
+                                           checked="#{t.id eq deliveryBean.tiendaId ? 'checked' : null}"/>
+                                    <div class="tienda-item__media">
+                                        <ui:fragment rendered="#{not empty t.imagenUrl}">
+                                            <img src="/web-back/api/v1/producto/imagen/#{t.imagenUrl}"
+                                                 alt="#{t.nombre}"
+                                                 class="tienda-item__thumb"
+                                                 loading="lazy"/>
+                                        </ui:fragment>
+                                        <ui:fragment rendered="#{empty t.imagenUrl}">
+                                            <span class="tienda-item__thumb tienda-item__thumb--ph">J</span>
+                                        </ui:fragment>
+                                    </div>
+                                    <div class="tienda-info">
+                                        <strong>#{t.nombre}</strong>
+                                        <span>#{t.direccion}<ui:fragment rendered="#{not empty t.distrito}">, #{t.distrito}</ui:fragment></span>
+                                        <small>#{t.horario}</small>
+                                    </div>
+                                </label>
+                            </li>
+                        </ui:repeat>
                     </ul>
 
                     <div class="modal__actions">

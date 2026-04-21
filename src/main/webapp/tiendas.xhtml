@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<ui:composition template="/WEB-INF/templates/base.xhtml"
+                xmlns="http://www.w3.org/1999/xhtml"
+                xmlns:ui="jakarta.faces.facelets">
+
+    <ui:define name="title">Nuestras tiendas - JakartaMarket</ui:define>
+
+    <ui:define name="content">
+        <section class="section container">
+            <header class="page-header">
+                <h1 class="page-title">Nuestras tiendas</h1>
+                <p class="page-lead">
+                    Recoge tu pedido gratis en cualquiera de nuestras
+                    <strong>#{tiendasBean.tiendas.size()}</strong> tiendas JakartaMarket en Lima.
+                </p>
+            </header>
+
+            <div class="tiendas-grid">
+                <ui:repeat value="#{tiendasBean.tiendas}" var="t">
+                    <article class="tienda-card">
+                        <div class="tienda-card__media">
+                            <ui:fragment rendered="#{not empty t.imagenUrl}">
+                                <img src="/web-back/api/v1/producto/imagen/#{t.imagenUrl}"
+                                     alt="#{t.nombre}" class="tienda-card__image" loading="lazy"/>
+                            </ui:fragment>
+                            <ui:fragment rendered="#{empty t.imagenUrl}">
+                                <span class="tienda-card__placeholder">J</span>
+                            </ui:fragment>
+                        </div>
+                        <div class="tienda-card__body">
+                            <h3 class="tienda-card__name">#{t.nombre}</h3>
+                            <p class="tienda-card__addr">
+                                #{t.direccion}<ui:fragment rendered="#{not empty t.ubigeoNombre}">, #{t.ubigeoNombre}</ui:fragment>
+                            </p>
+                            <p class="tienda-card__meta">
+                                <span>📍 #{t.ubigeoNombre}</span>
+                                <span>🕐 #{t.horario}</span>
+                                <ui:fragment rendered="#{not empty t.telefono}">
+                                    <span>📞 #{t.telefono}</span>
+                                </ui:fragment>
+                            </p>
+                        </div>
+                    </article>
+                </ui:repeat>
+            </div>
+        </section>
+    </ui:define>
+</ui:composition>

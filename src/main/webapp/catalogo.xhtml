@@ -1,46 +1,143 @@
 <!DOCTYPE html>
 <ui:composition template="/WEB-INF/templates/base.xhtml"
                 xmlns="http://www.w3.org/1999/xhtml"
-                xmlns:ui="jakarta.faces.facelets">
+                xmlns:ui="jakarta.faces.facelets"
+                xmlns:h="jakarta.faces.html"
+                xmlns:f="jakarta.faces.core">
 
     <ui:define name="title">Catalogo - JakartaMarket</ui:define>
 
     <ui:define name="content">
         <section class="section container">
+
             <header class="page-header">
-                <h1 class="page-title">
-                    <ui:fragment rendered="#{not empty catalogoBean.textoBusqueda}">
-                        Resultados de búsqueda: "#{catalogoBean.textoBusqueda}"
+                <nav class="breadcrumbs">
+                    <a href="#{request.contextPath}/">Inicio</a>
+                    <span>&#8250;</span>
+                    <a href="#{request.contextPath}/catalogo.xhtml">Catalogo</a>
+                    <ui:fragment rendered="#{not empty catalogoBean.nombreDepartamento}">
+                        <span>&#8250;</span>
+                        <a href="#{request.contextPath}/catalogo.xhtml?dep=#{catalogoBean.departamentoSeleccionado}">#{catalogoBean.nombreDepartamento}</a>
                     </ui:fragment>
-                    <ui:fragment rendered="#{empty catalogoBean.textoBusqueda}">
+                    <ui:fragment rendered="#{not empty catalogoBean.nombreGrupo}">
+                        <span>&#8250;</span>
+                        <span class="breadcrumbs__current">#{catalogoBean.nombreGrupo}</span>
+                    </ui:fragment>
+                </nav>
+                <h1 class="page-title">
+                    <ui:fragment rendered="#{catalogoBean.soloOfertas}">
+                        🔥 Ofertas del dia
+                    </ui:fragment>
+                    <ui:fragment rendered="#{not catalogoBean.soloOfertas and not empty catalogoBean.textoBusqueda}">
+                        Resultados: "#{catalogoBean.textoBusqueda}"
+                    </ui:fragment>
+                    <ui:fragment rendered="#{not catalogoBean.soloOfertas and empty catalogoBean.textoBusqueda and not empty catalogoBean.nombreGrupo}">
+                        #{catalogoBean.nombreGrupo}
+                    </ui:fragment>
+                    <ui:fragment rendered="#{not catalogoBean.soloOfertas and empty catalogoBean.textoBusqueda and empty catalogoBean.nombreGrupo and not empty catalogoBean.nombreDepartamento}">
+                        #{catalogoBean.nombreDepartamento}
+                    </ui:fragment>
+                    <ui:fragment rendered="#{not catalogoBean.soloOfertas and empty catalogoBean.textoBusqueda and empty catalogoBean.nombreDepartamento}">
                         Catalogo
                     </ui:fragment>
                 </h1>
                 <p class="page-lead">
-                    <ui:fragment rendered="#{not empty catalogoBean.textoBusqueda}">
-                        Se encontraron #{catalogoBean.productos.size()} producto(s)
-                    </ui:fragment>
-                    <ui:fragment rendered="#{empty catalogoBean.textoBusqueda}">
-                        Explora todos nuestros productos al por mayor.
-                    </ui:fragment>
+                    <h:outputText value="#{catalogoBean.productos.size()} producto(s)"/>
                 </p>
             </header>
 
             <div class="catalog-layout">
-                <aside class="catalog-sidebar">
-                    <h4>Categorias</h4>
-                    <ul class="catalog-cats">
-                        <li><a href="#{request.contextPath}/catalogo.xhtml"
-                               class="#{empty catalogoBean.categoriaSeleccionada ? 'is-active' : ''}">
-                               Todas
-                        </a></li>
-                        <ui:repeat value="#{catalogoBean.categorias}" var="c">
-                            <li><a href="#{request.contextPath}/catalogo.xhtml?cat=#{c.slug}"
-                                   class="#{c.slug eq catalogoBean.categoriaSeleccionada ? 'is-active' : ''}">
-                                   #{c.nombre}
-                            </a></li>
-                        </ui:repeat>
-                    </ul>
+                <aside class="filters">
+
+                    <section class="filter-group">
+                        <h4 class="filter-group__title">Departamento</h4>
+                        <ul class="filter-list">
+                            <li>
+                                <a class="#{empty catalogoBean.departamentoSeleccionado ? 'is-active' : ''}"
+                                   href="#{request.contextPath}/catalogo.xhtml">Todos</a>
+                            </li>
+                            <ui:repeat value="#{catalogoBean.categorias}" var="d">
+                                <li>
+                                    <a class="#{d.id eq catalogoBean.departamentoSeleccionado ? 'is-active' : ''}"
+                                       href="#{request.contextPath}/catalogo.xhtml?dep=#{d.id}">#{d.nombre}</a>
+                                </li>
+                            </ui:repeat>
+                        </ul>
+                    </section>
+
+                    <ui:fragment rendered="#{not empty catalogoBean.gruposDelDepartamento}">
+                        <section class="filter-group">
+                            <h4 class="filter-group__title">Grupo</h4>
+                            <ul class="filter-list">
+                                <li>
+                                    <a class="#{empty catalogoBean.grupoSeleccionado ? 'is-active' : ''}"
+                                       href="#{request.contextPath}/catalogo.xhtml?dep=#{catalogoBean.departamentoSeleccionado}">Todos</a>
+                                </li>
+                                <ui:repeat value="#{catalogoBean.gruposDelDepartamento}" var="g">
+                                    <li>
+                                        <a class="#{g.id eq catalogoBean.grupoSeleccionado ? 'is-active' : ''}"
+                                           href="#{request.contextPath}/catalogo.xhtml?dep=#{catalogoBean.departamentoSeleccionado}&amp;grupo=#{g.id}">#{g.nombre}</a>
+                                    </li>
+                                </ui:repeat>
+                            </ul>
+                        </section>
+                    </ui:fragment>
+
+                    <ui:fragment rendered="#{not empty catalogoBean.categoriasDelGrupo}">
+                        <section class="filter-group">
+                            <h4 class="filter-group__title">Categoria</h4>
+                            <ul class="filter-list">
+                                <li>
+                                    <a class="#{empty catalogoBean.categoriaSeleccionada ? 'is-active' : ''}"
+                                       href="#{request.contextPath}/catalogo.xhtml?dep=#{catalogoBean.departamentoSeleccionado}&amp;grupo=#{catalogoBean.grupoSeleccionado}">Todas</a>
+                                </li>
+                                <ui:repeat value="#{catalogoBean.categoriasDelGrupo}" var="c">
+                                    <li>
+                                        <a class="#{c.id eq catalogoBean.categoriaSeleccionada ? 'is-active' : ''}"
+                                           href="#{request.contextPath}/catalogo.xhtml?dep=#{catalogoBean.departamentoSeleccionado}&amp;grupo=#{catalogoBean.grupoSeleccionado}&amp;cat=#{c.id}">#{c.nombre}</a>
+                                    </li>
+                                </ui:repeat>
+                            </ul>
+                        </section>
+                    </ui:fragment>
+
+                    <ui:fragment rendered="#{not empty catalogoBean.marcasDisponibles}">
+                        <section class="filter-group">
+                            <h4 class="filter-group__title">Marca</h4>
+                            <ul class="filter-list">
+                                <ui:repeat value="#{catalogoBean.marcasDisponibles}" var="m">
+                                    <li>
+                                        <a class="#{m.id eq catalogoBean.marcaSeleccionada ? 'is-active' : ''}"
+                                           href="#{request.contextPath}/catalogo.xhtml?dep=#{catalogoBean.departamentoSeleccionado}#{empty catalogoBean.grupoSeleccionado ? '' : '&amp;grupo='.concat(catalogoBean.grupoSeleccionado)}#{empty catalogoBean.categoriaSeleccionada ? '' : '&amp;cat='.concat(catalogoBean.categoriaSeleccionada)}&amp;marca=#{m.id}">#{m.nombre}</a>
+                                    </li>
+                                </ui:repeat>
+                            </ul>
+                        </section>
+                    </ui:fragment>
+
+                    <section class="filter-group">
+                        <h4 class="filter-group__title">Precio</h4>
+                        <h:form prependId="false" styleClass="filter-price">
+                            <h:inputHidden value="#{catalogoBean.departamentoSeleccionado}">
+                                <f:param name="dep" value="#{catalogoBean.departamentoSeleccionado}"/>
+                            </h:inputHidden>
+                            <div class="filter-price__inputs">
+                                <input type="number" name="pmin" step="0.01" placeholder="Min"
+                                       value="#{catalogoBean.precioMin}"/>
+                                <input type="number" name="pmax" step="0.01" placeholder="Max"
+                                       value="#{catalogoBean.precioMax}"/>
+                            </div>
+                            <input type="hidden" name="dep"   value="#{catalogoBean.departamentoSeleccionado}"/>
+                            <input type="hidden" name="grupo" value="#{catalogoBean.grupoSeleccionado}"/>
+                            <input type="hidden" name="cat"   value="#{catalogoBean.categoriaSeleccionada}"/>
+                            <input type="hidden" name="marca" value="#{catalogoBean.marcaSeleccionada}"/>
+                            <button type="submit" class="btn btn--outline btn--block">Aplicar</button>
+                        </h:form>
+                    </section>
+
+                    <ui:fragment rendered="#{not empty catalogoBean.departamentoSeleccionado or not empty catalogoBean.marcaSeleccionada or not empty catalogoBean.precioMin or not empty catalogoBean.precioMax}">
+                        <a class="filters__clear" href="#{request.contextPath}/catalogo.xhtml">Limpiar filtros</a>
+                    </ui:fragment>
                 </aside>
 
                 <div class="catalog-main">
@@ -56,8 +153,8 @@
                     <ui:fragment rendered="#{catalogoBean.productos.size() == 0}">
                         <div class="empty-state">
                             <h3>Sin resultados</h3>
-                            <p>No encontramos productos que coincidan con tu búsqueda. Intenta con otros términos.</p>
-                            <a href="#{request.contextPath}/catalogo.xhtml" class="btn btn--primary">Ver todos los productos</a>
+                            <p>Prueba elegir otro departamento o limpia los filtros.</p>
+                            <a href="#{request.contextPath}/catalogo.xhtml" class="btn btn--primary">Ver todo el catalogo</a>
                         </div>
                     </ui:fragment>
                 </div>

@@ -28,7 +28,15 @@
                         <ui:repeat value="#{carritoBean.items}" var="it">
                             <div class="cart-item">
                                 <div class="cart-item__media" style="background: #{it.producto.colorPlaceholder};">
-                                    <span>#{it.producto.marca}</span>
+                                    <ui:fragment rendered="#{not empty it.producto.imagen}">
+                                        <img src="#{it.producto.imagen}"
+                                             alt="#{it.producto.nombre}"
+                                             class="cart-item__image"
+                                             loading="lazy"/>
+                                    </ui:fragment>
+                                    <ui:fragment rendered="#{empty it.producto.imagen}">
+                                        <span>#{it.producto.marca}</span>
+                                    </ui:fragment>
                                 </div>
                                 <div class="cart-item__info">
                                     <strong>#{it.producto.nombre}</strong>
@@ -40,11 +48,11 @@
                                         <f:convertNumber pattern="#,##0.00"/>
                                     </h:outputText>
                                 </div>
-                                <h:form prependId="false">
-                                    <h:commandButton value="Quitar"
-                                                     action="#{carritoBean.quitar(it.producto.id)}"
-                                                     styleClass="btn btn--ghost btn--sm"/>
-                                </h:form>
+                                <form method="POST"
+                                      action="#{request.contextPath}/carrito/quitar">
+                                    <input type="hidden" name="productoId" value="#{it.producto.id}"/>
+                                    <button type="submit" class="btn btn--ghost btn--sm">Quitar</button>
+                                </form>
                             </div>
                         </ui:repeat>
                     </div>
@@ -58,7 +66,8 @@
                             </h:outputText></strong>
                         </div>
                         <div class="cart-summary__row text-soft">
-                            <span>Envio</span><span>Por calcular</span>
+                            <span>Tienda de recojo</span>
+                            <span>#{deliveryBean.resumenUbicacion}</span>
                         </div>
                         <div class="cart-summary__total">
                             <span>Total</span>
@@ -66,7 +75,8 @@
                                 <f:convertNumber pattern="#,##0.00"/>
                             </h:outputText></strong>
                         </div>
-                        <button type="button" class="btn btn--primary btn--block btn--lg">Ir a pagar</button>
+                        <a class="btn btn--primary btn--block btn--lg"
+                           href="#{request.contextPath}/checkout.xhtml">Ir a pagar</a>
                         <a class="cart-summary__back" href="#{request.contextPath}/index.xhtml">Seguir comprando</a>
                     </aside>
                 </div>

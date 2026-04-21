@@ -28,12 +28,12 @@
                 </ui:repeat>
 
                 <aside class="hero__side">
-                    <a href="#{request.contextPath}/catalogo.xhtml?cat=bebidas" class="hero__side-card hero__side-card--yellow">
+                    <a href="#{request.contextPath}/catalogo.xhtml?dep=2" class="hero__side-card hero__side-card--yellow">
                         <span class="hero__badge dark">Semana brava</span>
                         <h3>Bebidas desde S/ 4.50</h3>
                         <span class="hero__side-cta">Comprar bebidas</span>
                     </a>
-                    <a href="#{request.contextPath}/catalogo.xhtml?cat=limpieza" class="hero__side-card hero__side-card--cream">
+                    <a href="#{request.contextPath}/catalogo.xhtml?dep=4" class="hero__side-card hero__side-card--cream">
                         <span class="hero__badge">Pack hogar</span>
                         <h3>Limpieza 2x1</h3>
                         <span class="hero__side-cta">Ver pack</span>
@@ -51,8 +51,8 @@
                 </header>
                 <div class="quick-access__grid">
                     <ui:repeat value="#{homeBean.accesosRapidos}" var="c">
-                        <a class="cat-card" href="#{request.contextPath}/catalogo.xhtml?cat=#{c.slug}">
-                            <div class="cat-card__icon" style="background: #{c.color};">
+                        <a class="cat-card" href="#{request.contextPath}/catalogo.xhtml?dep=#{c.id}">
+                            <div class="cat-card__icon">
                                 <span class="cat-card__initial">#{c.inicial}</span>
                             </div>
                             <span class="cat-card__name">#{c.nombre}</span>
@@ -84,7 +84,7 @@
             <div class="container">
                 <header class="section-title">
                     <h2>Abarrotes para tu mes</h2>
-                    <a class="link-more" href="#{request.contextPath}/catalogo.xhtml?cat=abarrotes">Ver todo</a>
+                    <a class="link-more" href="#{request.contextPath}/catalogo.xhtml?dep=1">Ver todo</a>
                 </header>
                 <div class="product-grid">
                     <ui:repeat value="#{homeBean.abarrotes}" var="producto">
@@ -101,7 +101,7 @@
             <div class="container">
                 <header class="section-title">
                     <h2>Desayuno en familia</h2>
-                    <a class="link-more" href="#{request.contextPath}/catalogo.xhtml?cat=desayuno">Ver todo</a>
+                    <a class="link-more" href="#{request.contextPath}/catalogo.xhtml?dep=3">Ver todo</a>
                 </header>
                 <div class="product-grid">
                     <ui:repeat value="#{homeBean.desayuno}" var="producto">
@@ -118,7 +118,7 @@
             <div class="container">
                 <header class="section-title">
                     <h2>Bebidas heladas</h2>
-                    <a class="link-more" href="#{request.contextPath}/catalogo.xhtml?cat=bebidas">Ver todo</a>
+                    <a class="link-more" href="#{request.contextPath}/catalogo.xhtml?dep=2">Ver todo</a>
                 </header>
                 <div class="product-grid">
                     <ui:repeat value="#{homeBean.bebidas}" var="producto">
@@ -135,7 +135,7 @@
             <div class="container">
                 <header class="section-title">
                     <h2>Limpieza para tu hogar</h2>
-                    <a class="link-more" href="#{request.contextPath}/catalogo.xhtml?cat=limpieza">Ver todo</a>
+                    <a class="link-more" href="#{request.contextPath}/catalogo.xhtml?dep=4">Ver todo</a>
                 </header>
                 <div class="product-grid">
                     <ui:repeat value="#{homeBean.limpieza}" var="producto">
@@ -152,7 +152,7 @@
             <div class="container">
                 <header class="section-title">
                     <h2>Todo para tu mascota</h2>
-                    <a class="link-more" href="#{request.contextPath}/catalogo.xhtml?cat=mascotas">Ver todo</a>
+                    <a class="link-more" href="#{request.contextPath}/catalogo.xhtml?dep=6">Ver todo</a>
                 </header>
                 <div class="product-grid">
                     <ui:repeat value="#{homeBean.mascotas}" var="producto">
@@ -202,17 +202,17 @@
         <!-- INSTITUCIONAL -->
         <section class="section institucional">
             <div class="container institucional__grid">
-                <a href="#" class="inst-card">
+                <a href="#{request.contextPath}/sobre-nosotros.xhtml" class="inst-card">
                     <h3>Sobre JakartaMarket</h3>
                     <p>Somos tu mayorista de confianza. Calidad, precio y servicio.</p>
                     <span class="link-more">Conocenos</span>
                 </a>
-                <a href="#" class="inst-card inst-card--accent">
+                <a href="#{request.contextPath}/trabajo.xhtml" class="inst-card inst-card--accent">
                     <h3>Trabaja con nosotros</h3>
                     <p>Unete al equipo que esta transformando el comercio mayorista en el Peru.</p>
                     <span class="link-more">Ver vacantes</span>
                 </a>
-                <a href="#" class="inst-card">
+                <a href="#{request.contextPath}/ayuda.xhtml" class="inst-card">
                     <h3>Atencion al cliente</h3>
                     <p>Estamos disponibles todos los dias. Cuentanos como podemos ayudarte.</p>
                     <span class="link-more">Contactanos</span>
