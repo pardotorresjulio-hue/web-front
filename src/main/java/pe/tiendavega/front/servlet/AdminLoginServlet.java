@@ -100,6 +100,7 @@ public class AdminLoginServlet extends HttpServlet {
             session.setCorreo(userEmail);
             session.setNombres(nombres);
             session.setRol(rol);
+            session.touch(); // inicia el contador de inactividad
 
             resp.sendRedirect(ctx + "/admin.xhtml");
         } catch (Exception e) {

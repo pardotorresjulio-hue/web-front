@@ -31,6 +31,7 @@ public class CheckoutBean implements Serializable {
     private String telefono;
     private String dni;
 
+    private String turno;
     private PedidoApi resultado;
     private String error;
 
@@ -42,10 +43,20 @@ public class CheckoutBean implements Serializable {
             error = "Tu carrito esta vacio.";
             return null;
         }
-        if (isBlank(nombreCompleto)) { error = "Ingresa tu nombre completo."; return null; }
-        if (isBlank(telefono))       { error = "Ingresa tu telefono.";         return null; }
+        if (isBlank(nombreCompleto) || nombreCompleto.trim().length() < 3) {
+            error = "Ingresa tu nombre completo (minimo 3 caracteres).";
+            return null;
+        }
+        if (isBlank(telefono) || !telefono.trim().matches("\\d{9}")) {
+            error = "El telefono debe tener 9 digitos.";
+            return null;
+        }
         if (isBlank(dni) || !dni.trim().matches("\\d{8}")) {
             error = "El DNI debe tener 8 digitos.";
+            return null;
+        }
+        if (isBlank(turno)) {
+            error = "Selecciona un turno de recojo.";
             return null;
         }
         if (delivery.getTiendaIdInt() == null) {
@@ -92,4 +103,7 @@ public class CheckoutBean implements Serializable {
     public void setTelefono(String telefono) { this.telefono = telefono; }
     public String getDni() { return dni; }
     public void setDni(String dni) { this.dni = dni; }
+
+    public String getTurno() { return turno; }
+    public void setTurno(String turno) { this.turno = turno; }
 }

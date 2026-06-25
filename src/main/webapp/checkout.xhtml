@@ -15,7 +15,7 @@
                 <div class="empty-state">
                     <h3>Tu carrito esta vacio</h3>
                     <p>Agrega productos antes de pagar.</p>
-                    <a class="btn btn--primary" href="#{request.contextPath}/index.xhtml">Ir al catalogo</a>
+                    <h:link value="Ir al catalogo" outcome="/index" styleClass="btn btn--primary"/>
                 </div>
             </ui:fragment>
 
@@ -30,19 +30,25 @@
                     </p>
                     <div class="checkout-code">
                         <span class="checkout-code__label">Codigo de recojo</span>
-                        <span class="checkout-code__value">#{checkoutBean.resultado.codigo}</span>
+                        <span class="checkout-code__value">
+                            <h:outputText value="#{checkoutBean.resultado.codigo}"/>
+                        </span>
                     </div>
                     <dl class="checkout-resumen">
-                        <dt>Cliente</dt><dd>#{checkoutBean.resultado.guestNombre}</dd>
-                        <dt>DNI</dt>    <dd>#{checkoutBean.resultado.guestDni}</dd>
-                        <dt>Telefono</dt><dd>#{checkoutBean.resultado.guestTelefono}</dd>
-                        <dt>Total</dt>  <dd>
-                            S/ <h:outputText value="#{checkoutBean.resultado.total}">
-                                <f:convertNumber pattern="#,##0.00"/>
-                            </h:outputText>
-                        </dd>
+                        <dt>Cliente</dt>
+                        <dd><h:outputText value="#{checkoutBean.resultado.guestNombre}"/></dd>
+                        <dt>DNI</dt>
+                        <dd><h:outputText value="#{checkoutBean.resultado.guestDni}"/></dd>
+                        <dt>Telefono</dt>
+                        <dd><h:outputText value="#{checkoutBean.resultado.guestTelefono}"/></dd>
+                        <dt>Turno de recojo</dt>
+                        <dd><h:outputText value="#{checkoutBean.turno}"/></dd>
+                        <dt>Total</dt>
+                        <dd>S/ <h:outputText value="#{checkoutBean.resultado.total}">
+                            <f:convertNumber pattern="#,##0.00"/>
+                        </h:outputText></dd>
                     </dl>
-                    <a class="btn btn--primary" href="#{request.contextPath}/index.xhtml">Seguir comprando</a>
+                    <h:link value="Seguir comprando" outcome="/index" styleClass="btn btn--primary"/>
                 </div>
             </ui:fragment>
 
@@ -58,36 +64,63 @@
                         <section class="filter-group">
                             <h4 class="filter-group__title">Datos de recojo</h4>
 
-                            <label class="field field--full">
-                                <span>Nombre completo</span>
-                                <h:inputText value="#{checkoutBean.nombreCompleto}"
+                            <!-- h:messages muestra errores de validacion JSF (required, validators) -->
+                            <h:messages styleClass="checkout-error" showDetail="true" showSummary="false"/>
+
+                            <div class="field field--full">
+                                <h:outputLabel for="nombre" value="Nombre completo" styleClass="field__label"/>
+                                <h:inputText id="nombre"
+                                             value="#{checkoutBean.nombreCompleto}"
                                              required="true"
                                              requiredMessage="Ingresa tu nombre completo"
                                              placeholder="Juan Perez Garcia"/>
-                            </label>
+                            </div>
 
-                            <label class="field field--full">
-                                <span>Telefono</span>
-                                <h:inputText value="#{checkoutBean.telefono}"
+                            <div class="field field--full">
+                                <h:outputLabel for="telefono" value="Telefono" styleClass="field__label"/>
+                                <h:inputText id="telefono"
+                                             value="#{checkoutBean.telefono}"
                                              required="true"
                                              requiredMessage="Ingresa tu telefono"
-                                             placeholder="987654321"/>
-                            </label>
+                                             validatorMessage="El telefono debe tener 9 digitos"
+                                             maxlength="9"
+                                             placeholder="987654321">
+                                    <f:validateRegex pattern="\d{9}"/>
+                                </h:inputText>
+                            </div>
 
-                            <label class="field field--full">
-                                <span>DNI (8 digitos)</span>
-                                <h:inputText value="#{checkoutBean.dni}"
+                            <div class="field field--full">
+                                <h:outputLabel for="dni" value="DNI (8 digitos)" styleClass="field__label"/>
+                                <h:inputText id="dni"
+                                             value="#{checkoutBean.dni}"
                                              required="true"
                                              requiredMessage="Ingresa tu DNI"
-                                             placeholder="12345678"/>
-                            </label>
+                                             validatorMessage="El DNI debe tener 8 digitos"
+                                             maxlength="8"
+                                             placeholder="12345678">
+                                    <f:validateRegex pattern="\d{8}"/>
+                                </h:inputText>
+                            </div>
+
+                            <div class="field field--full">
+                                <h:outputLabel for="turno" value="Turno de recojo" styleClass="field__label"/>
+                                <h:selectOneMenu id="turno"
+                                                 value="#{checkoutBean.turno}"
+                                                 required="true"
+                                                 requiredMessage="Selecciona un turno de recojo">
+                                    <f:selectItem itemLabel="-- Selecciona un turno --" itemValue=""/>
+                                    <f:selectItem itemLabel="Manana  (9:00 - 12:00)"   itemValue="Manana"/>
+                                    <f:selectItem itemLabel="Tarde   (12:00 - 17:00)"  itemValue="Tarde"/>
+                                    <f:selectItem itemLabel="Noche   (17:00 - 21:00)"  itemValue="Noche"/>
+                                </h:selectOneMenu>
+                            </div>
 
                             <ui:fragment rendered="#{not empty checkoutBean.error}">
                                 <p class="checkout-error">#{checkoutBean.error}</p>
                             </ui:fragment>
 
                             <div class="checkout-actions">
-                                <a class="btn btn--ghost" href="#{request.contextPath}/carrito.xhtml">Volver al carrito</a>
+                                <h:link value="Volver al carrito" outcome="/carrito" styleClass="btn btn--ghost"/>
                                 <h:commandButton value="Confirmar y generar codigo"
                                                  action="#{checkoutBean.confirmar}"
                                                  styleClass="btn btn--primary btn--lg"/>

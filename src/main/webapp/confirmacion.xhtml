@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<ui:composition template="/WEB-INF/templates/base.xhtml"
+                xmlns="http://www.w3.org/1999/xhtml"
+                xmlns:ui="jakarta.faces.facelets"
+                xmlns:h="jakarta.faces.html">
+
+    <ui:define name="title">Confirmación de Pedido - JakartaMarket</ui:define>
+
+    <ui:define name="head">
+        <link rel="stylesheet"
+              href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css"/>
+    </ui:define>
+
+    <ui:define name="content">
+        <main class="container py-5">
+            <div class="row justify-content-center">
+                <div class="col-md-7">
+                    <section class="card shadow-sm">
+                        <div class="card-body p-4">
+                            <h2 class="card-title mb-3">Confirmación de pedido</h2>
+
+                            <div class="alert alert-success">
+                                <h:outputText value="#{pedidoBean.mensaje}"/>
+                            </div>
+
+                            <ul class="list-group mb-4">
+                                <li class="list-group-item">
+                                    <strong>Cliente:</strong>
+                                    <h:outputText value=" #{pedidoBean.cliente}"/>
+                                </li>
+                                <li class="list-group-item">
+                                    <strong>Producto:</strong>
+                                    <h:outputText value=" #{pedidoBean.producto}"/>
+                                </li>
+                                <li class="list-group-item">
+                                    <strong>Cantidad:</strong>
+                                    <h:outputText value=" #{pedidoBean.cantidad}"/>
+                                </li>
+                            </ul>
+
+                            <h:link value="Ver detalle completo"
+                                    outcome="/detalle"
+                                    styleClass="btn btn-info me-2"/>
+
+                            <h:form>
+                                <h:commandButton value="Volver"
+                                                 action="#{pedidoBean.volver}"
+                                                 styleClass="btn btn-outline-primary me-2"/>
+                                <h:commandButton value="Nuevo pedido"
+                                                 action="#{pedidoBean.nuevoPedido}"
+                                                 styleClass="btn btn-primary"/>
+                            </h:form>
+                        </div>
+                    </section>
+                </div>
+            </div>
+        </main>
+    </ui:define>
+
+</ui:composition>

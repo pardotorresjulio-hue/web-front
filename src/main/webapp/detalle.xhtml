@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<ui:composition template="/WEB-INF/templates/base.xhtml"
+                xmlns="http://www.w3.org/1999/xhtml"
+                xmlns:ui="jakarta.faces.facelets"
+                xmlns:h="jakarta.faces.html"
+                xmlns:f="jakarta.faces.core">
+
+    <ui:define name="title">Detalle del Pedido - JakartaMarket</ui:define>
+
+    <ui:define name="head">
+        <link rel="stylesheet"
+              href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css"/>
+    </ui:define>
+
+    <ui:define name="content">
+        <main class="container py-5">
+            <div class="row justify-content-center">
+                <div class="col-md-7">
+                    <section class="card shadow-sm">
+                        <div class="card-body p-4">
+                            <h2 class="card-title mb-1">Detalle del pedido</h2>
+                            <p class="text-muted mb-4">
+                                Resumen completo del pedido registrado en el sistema.
+                            </p>
+
+                            <!-- h:panelGroup agrupa el bloque de datos del pedido -->
+                            <h:panelGroup styleClass="mb-4 d-block">
+                                <div class="alert alert-info">
+                                    <strong>Descripcion:</strong>
+                                    <h:outputText value=" El pedido fue generado correctamente y quedo registrado en el sistema. A continuacion se muestra el detalle completo."/>
+                                </div>
+
+                                <table class="table table-bordered">
+                                    <tbody>
+                                        <tr>
+                                            <th scope="row">
+                                                <h:outputLabel value="Cliente"/>
+                                            </th>
+                                            <td>
+                                                <h:outputText value="#{pedidoBean.cliente}"/>
+                                            </td>
+                                        </tr>
+                                        <tr>
+                                            <th scope="row">
+                                                <h:outputLabel value="Producto"/>
+                                            </th>
+                                            <td>
+                                                <h:outputText value="#{pedidoBean.producto}"/>
+                                            </td>
+                                        </tr>
+                                        <tr>
+                                            <th scope="row">
+                                                <h:outputLabel value="Cantidad"/>
+                                            </th>
+                                            <td>
+                                                <h:outputText value="#{pedidoBean.cantidad}"/>
+                                            </td>
+                                        </tr>
+                                        <tr>
+                                            <th scope="row">
+                                                <h:outputLabel value="Mensaje del sistema"/>
+                                            </th>
+                                            <td>
+                                                <h:outputText value="#{pedidoBean.mensaje}"/>
+                                            </td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </h:panelGroup>
+
+                            <h:link value="Volver a confirmacion"
+                                    outcome="/confirmacion"
+                                    styleClass="btn btn-outline-primary me-2"/>
+                            <h:link value="Nuevo pedido"
+                                    outcome="/registro"
+                                    styleClass="btn btn-outline-secondary"/>
+                        </div>
+                    </section>
+                </div>
+            </div>
+        </main>
+    </ui:define>
+
+</ui:composition>

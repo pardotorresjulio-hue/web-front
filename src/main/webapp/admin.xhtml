@@ -409,6 +409,87 @@
                     </div>
                 </ui:fragment>
 
+                <!-- ============ AUTO-LOGOUT POR INACTIVIDAD (5 min) ============ -->
+                <style>
+                    .idle-modal{position:fixed;inset:0;background:rgba(13,59,80,.55);
+                        align-items:center;justify-content:center;z-index:9999;}
+                    .idle-modal__box{background:#fff;border-radius:14px;padding:28px 32px;
+                        max-width:380px;width:90%;box-shadow:0 20px 60px rgba(0,0,0,.25);text-align:center;}
+                    .idle-modal__box h3{margin:0 0 8px;}
+                    .idle-modal__actions{display:flex;gap:10px;justify-content:center;margin-top:18px;}
+                </style>
+
+                <div id="idleModal" class="idle-modal" style="display:none;">
+                    <div class="idle-modal__box">
+                        <h3>Sigues ahi?</h3>
+                        <p>Tu sesion se cerrara por inactividad en
+                            <strong id="idleCount">30</strong> segundos.</p>
+                        <div class="idle-modal__actions">
+                            <button type="button" class="btn btn--primary"
+                                    onclick="jmIdle.stayConnected()">Seguir conectado</button>
+                            <a class="btn btn--ghost"
+                               href="#{request.contextPath}/admin/logout">Cerrar sesion</a>
+                        </div>
+                    </div>
+                </div>
+
+                <script>
+                    //<![CDATA[
+                    (function () {
+                        var ctx = '#{request.contextPath}';
+                        var IDLE_LIMIT_MS   = 15 * 60 * 1000; // 15 minutos (debe coincidir con AdminSessionBean.INACTIVITY_MINUTES)
+                        var WARN_BEFORE_MS  = 30 * 1000;     // avisa 30s antes
+                        var PING_THROTTLE_MS = 60 * 1000;    // keepalive cada 60s como mucho
+
+                        var idleStart = Date.now();
+                        var lastPing  = 0;
+                        var redirecting = false;
+                        var modal   = document.getElementById('idleModal');
+                        var countEl = document.getElementById('idleCount');
+
+                        function ping() {
+                            var now = Date.now();
+                            if (now - lastPing < PING_THROTTLE_MS) return;
+                            lastPing = now;
+                            fetch(ctx + '/admin/ping', { method: 'POST' })
+                                .then(function (r) { if (r.status === 401) goLogin(); })
+                                .catch(function () {});
+                        }
+                        function reset() {
+                            idleStart = Date.now();
+                            if (modal.style.display !== 'none') modal.style.display = 'none';
+                            ping();
+                        }
+                        function goLogout() {
+                            if (redirecting) return; redirecting = true;
+                            window.location = ctx + '/admin/logout';
+                        }
+                        function goLogin() {
+                            if (redirecting) return; redirecting = true;
+                            window.location = ctx + '/login.xhtml?error=expired';
+                        }
+
+                        window.jmIdle = { stayConnected: function () { lastPing = 0; reset(); } };
+
+                        ['mousemove','mousedown','keydown','scroll','touchstart'].forEach(function (ev) {
+                            document.addEventListener(ev, reset, { passive: true });
+                        });
+
+                        setInterval(function () {
+                            var elapsed = Date.now() - idleStart;
+                            if (elapsed >= IDLE_LIMIT_MS) {
+                                goLogout();
+                            } else if (elapsed >= IDLE_LIMIT_MS - WARN_BEFORE_MS) {
+                                modal.style.display = 'flex';
+                                countEl.textContent = Math.ceil((IDLE_LIMIT_MS - elapsed) / 1000);
+                            } else if (modal.style.display !== 'none') {
+                                modal.style.display = 'none';
+                            }
+                        }, 1000);
+                    })();
+                    //]]>
+                </script>
+
             </ui:fragment>
         </section>
     </ui:define>

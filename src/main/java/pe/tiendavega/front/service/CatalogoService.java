@@ -133,11 +133,31 @@ public class CatalogoService implements Serializable {
 
     public List<String>             listarPromosTop()         { return promosTop; }
     public List<Banner>             listarBanners()           { return banners; }
-    public List<Categoria>          listarCategorias()        { return departamentos; }
     public List<Beneficio>          listarBeneficios()        { return beneficios; }
-    public List<Tienda>             listarTiendas()           { return tiendas; }
-    public List<DepartamentoMenu>   listarMenu()              { return menu; }
-    public List<Marca>              listarMarcas()            { return marcas; }
+
+    // Las siguientes listas se cargan en @PostConstruct, pero si el backend
+    // aun no respondia en ese momento (p.ej. el front arranco antes que la API)
+    // quedarian vacias para siempre. Por eso se recargan perezosamente al
+    // primer acceso si estan vacias: el catalogo se auto-repara.
+    public List<Categoria> listarCategorias() {
+        if (departamentos.isEmpty()) cargarDepartamentosDesdeApi();
+        return departamentos;
+    }
+
+    public List<DepartamentoMenu> listarMenu() {
+        if (menu.isEmpty()) cargarMenuDesdeApi();
+        return menu;
+    }
+
+    public List<Tienda> listarTiendas() {
+        if (tiendas.isEmpty()) cargarTiendasDesdeApi();
+        return tiendas;
+    }
+
+    public List<Marca> listarMarcas() {
+        if (marcas.isEmpty()) cargarMarcasDesdeApi();
+        return marcas;
+    }
 
     public Tienda buscarTienda(Long id) {
         if (id == null) return null;

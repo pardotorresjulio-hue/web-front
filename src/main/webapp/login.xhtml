@@ -17,6 +17,7 @@
                         <ui:fragment rendered="#{param.error == 'norol'}">Tu cuenta no tiene permisos de administrador.</ui:fragment>
                         <ui:fragment rendered="#{param.error == 'empty'}">Completa correo y contrasena.</ui:fragment>
                         <ui:fragment rendered="#{param.error == 'noauth'}">Sesion expirada, inicia sesion nuevamente.</ui:fragment>
+                        <ui:fragment rendered="#{param.error == 'expired'}">Tu sesion se cerro por inactividad. Vuelve a ingresar.</ui:fragment>
                         <ui:fragment rendered="#{param.error == 'net' or param.error == 'server' or param.error == 'notoken'}">
                             No se pudo contactar al backend. Intenta en un momento.
                         </ui:fragment>

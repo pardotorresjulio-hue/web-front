@@ -1,19 +1,77 @@
 <!DOCTYPE html>
 <ui:composition template="/WEB-INF/templates/base.xhtml"
                 xmlns="http://www.w3.org/1999/xhtml"
-                xmlns:ui="jakarta.faces.facelets">
-    <ui:define name="title">Registro - JakartaMarket</ui:define>
-    <ui:define name="content">
-        <section class="section container auth-wrap">
-            <div class="auth-card">
-                <h1>Registro cerrado</h1>
-                <p class="text-soft">
-                    Las cuentas de JakartaMarket son internas.
-                    Solo un administrador puede crear nuevas cuentas desde el panel.
-                </p>
-                <a class="btn btn--primary btn--block" href="#{request.contextPath}/login.xhtml">Ir al login de admin</a>
-                <a class="btn btn--ghost btn--block" href="#{request.contextPath}/index.xhtml" style="margin-top:8px">Volver al catalogo</a>
-            </div>
-        </section>
+                xmlns:ui="jakarta.faces.facelets"
+                xmlns:h="jakarta.faces.html"
+                xmlns:f="jakarta.faces.core">
+
+    <ui:define name="title">Registro de Pedido - JakartaMarket</ui:define>
+
+    <ui:define name="head">
+        <link rel="stylesheet"
+              href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css"/>
     </ui:define>
+
+    <ui:define name="content">
+        <main class="container py-5">
+            <div class="row justify-content-center">
+                <div class="col-md-7">
+                    <section class="card shadow-sm">
+                        <div class="card-body p-4">
+                            <h2 class="card-title mb-1">Registro de pedido</h2>
+                            <p class="text-muted mb-4">
+                                Ejemplo JSF con navegación y JSF Tag Library.
+                            </p>
+
+                            <h:form>
+                                <h:messages styleClass="alert alert-warning d-block mb-3" showDetail="true"/>
+
+                                <div class="mb-3">
+                                    <h:outputLabel for="cliente" value="Cliente:" styleClass="form-label fw-semibold"/>
+                                    <h:inputText id="cliente"
+                                                 value="#{pedidoBean.cliente}"
+                                                 required="true"
+                                                 requiredMessage="Ingrese el nombre del cliente"
+                                                 styleClass="form-control"/>
+                                </div>
+
+                                <div class="mb-3">
+                                    <h:outputLabel for="producto" value="Producto:" styleClass="form-label fw-semibold"/>
+                                    <h:selectOneMenu id="producto"
+                                                     value="#{pedidoBean.producto}"
+                                                     required="true"
+                                                     requiredMessage="Seleccione un producto"
+                                                     styleClass="form-select">
+                                        <f:selectItem itemLabel="-- Seleccione --" itemValue=""/>
+                                        <f:selectItem itemLabel="Laptop"  itemValue="Laptop"/>
+                                        <f:selectItem itemLabel="Mouse"   itemValue="Mouse"/>
+                                        <f:selectItem itemLabel="Teclado" itemValue="Teclado"/>
+                                    </h:selectOneMenu>
+                                </div>
+
+                                <div class="mb-4">
+                                    <h:outputLabel for="cantidad" value="Cantidad (1–20):" styleClass="form-label fw-semibold"/>
+                                    <h:inputText id="cantidad"
+                                                 value="#{pedidoBean.cantidad}"
+                                                 required="true"
+                                                 requiredMessage="Ingrese la cantidad"
+                                                 styleClass="form-control">
+                                        <f:validateLongRange minimum="1" maximum="20"/>
+                                    </h:inputText>
+                                </div>
+
+                                <h:commandButton value="Registrar pedido"
+                                                 action="#{pedidoBean.registrar}"
+                                                 styleClass="btn btn-primary me-2"/>
+                                <h:link value="Ir al inicio"
+                                        outcome="index"
+                                        styleClass="btn btn-outline-secondary"/>
+                            </h:form>
+                        </div>
+                    </section>
+                </div>
+            </div>
+        </main>
+    </ui:define>
+
 </ui:composition>
